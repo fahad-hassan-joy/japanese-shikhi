@@ -39,6 +39,28 @@ function quiz(i,s){var all=[],av=[],aa=[];ST.forEach(function(t){t.v.forEach(fun
   var q=qs[qi],ds=shuf(q.pool.filter(function(v,j,ar){return v!==q.a&&ar.indexOf(v)===j})).slice(0,3),op=shuf(ds.concat(q.a));
   ct.innerHTML='<p class="hint">প্রশ্ন '+(qi+1)+' / '+qs.length+'</p><div class="qb">'+q.p+'</div><div class="opts">'+op.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div>';
   var bs=ct.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===q.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===q.a)z.classList.add("ok")});if(r)sc++;else b.classList.add("no2");setTimeout(function(){qi++;qn()},r?700:1500)}})})()}
+
+function startPage(){stop();setTab('start');
+ var words=0,known=0,stories=0;ST.forEach(function(s,i){words+=s.v.length;known+=kc(i);if(S.rd[i])stories++});
+ var pct=Math.round((known+stories*8)/(words+ST.length*8)*100)||0;
+ var tasks=[['kana','কানা শিখি','হিরাগানা ও কাতাকানা চার্ট পড়ো'],['vw','১০টি নতুন শব্দ','শব্দের কার্ড দেখে মনে রাখো'],['gw','একটি Grammar পাঠ','নিয়ম ও উদাহরণ বাক্য পড়ো'],['home','একটি ছোট গল্প','জাপানি, রোমাজি ও বাংলা মিলিয়ে পড়ো'],['listen','শুনে বুঝি','জাপানি বাক্য শুনে উত্তর দাও']];
+ out.innerHTML='<section class="welcome"><p class="eyebrow">তোমার N5 শেখার জায়গা</p><h1>আজ কী শিখবে?</h1><p>একটু একটু করে প্রতিদিন এগিয়ে চলো। নিচের ধাপগুলো অনুসরণ করলেই হবে।</p></section><div class="pg"><div class="progress-head"><b>তোমার শেখার অগ্রগতি</b><strong>'+pct+'%</strong></div><div class="trk"><i style="width:'+pct+'%"></i></div><p class="hint">'+known+' / '+words+' শব্দ জানা · '+stories+' / '+ST.length+' গল্প শেষ</p></div><h2 class="sec">আজকের শেখার ধাপ</h2><div class="cards">'+tasks.map(function(x,i){return '<button class="st task" data-go="'+x[0]+'"><span class="no">০'+(i+1)+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small><span class="taskgo">শুরু করো →</span></button>'}).join('')+'</div><div class="gc"><b>ছোট পরামর্শ</b><p>প্রতিদিন ১৫–২০ মিনিট পড়ো। নতুন শব্দ শেখার পর পরের দিন আবার নিজেকে পরীক্ষা করো। শুধু দেখে নয়—শুনে ও মনে করে বলার চেষ্টা করো।</p></div>';
+ out.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){var k=b.dataset.go;({kana:kana,vw:vw,gw:gw,home:home,listen:listening})[k]();scrollTo(0,0)}})
+}
+function reviewPage(){stop();setTab('review');var items=[];
+ ST.forEach(function(s,i){s.v.forEach(function(w,k){if(!S.kn[i+'-'+k])items.push({q:w[0],a:w[2],s:w[1],id:i+'-'+k})})});
+ var all=items.slice(0,40);out.innerHTML='<h2 class="sec">শব্দ ঝালাই</h2><p class="hint">যে শব্দগুলো এখনো “জানি” হিসেবে চিহ্নিত করোনি, সেগুলো আগে দেখো। কার্ড উল্টে অর্থ দেখো, তারপর নিজে মনে করার চেষ্টা করো।</p><div class="pg"><b>'+items.length+'</b>টি শব্দ এখনো ঝালাই করা বাকি</div><div id="reviewDeck"></div>';
+ if(!all.length){$('#reviewDeck').innerHTML='<div class="gc">দারুণ! সব গল্পের শব্দ জানা হিসেবে চিহ্নিত হয়েছে।</div>';return}
+ fcards($('#reviewDeck'),all.map(function(x){return{q:x.q,a:x.a,s:x.s,id:'review:'+x.id,sp:x.q}}),'review')
+}
+function listening(){stop();setTab('listen');var pool=[];ST.forEach(function(s){s.s.forEach(function(x){pool.push(x)})});var q=shuf(pool).slice(0,10),i=0,score=0;
+ function next(){if(i>=q.length){out.innerHTML='<div class="qb"><div class="score">'+score+'<small>/'+q.length+'</small></div><p>শোনার অনুশীলন শেষ। '+(score>=8?'চমৎকার!':'আরেকবার শুনে অনুশীলন করো।')+'</p><button class="btn" id="again">আবার অনুশীলন</button></div>';$('#again').onclick=listening;return}
+ var x=q[i],opts=shuf([x[2]].concat(shuf(pool.filter(function(y){return y!==x}).map(function(y){return y[2]})).slice(0,3)));
+ out.innerHTML='<p class="hint">শুনে অর্থ বোঝো · '+(i+1)+' / '+q.length+'</p><div class="qb tc"><button class="btn" id="play">🔊 আবার শোনো</button><p class="hint">প্রথমে বাংলা অর্থ না দেখে শুনে উত্তর দাও।</p></div><div class="opts">'+opts.map(function(a){return '<button class="o">'+a+'</button>'}).join('')+'</div><div id="feedback"></div>';
+ $('#play').onclick=function(){say(x[0])};say(x[0]);out.querySelectorAll('.o').forEach(function(b){b.onclick=function(){out.querySelectorAll('.o').forEach(function(z){z.disabled=true;if(z.textContent===x[2])z.classList.add('ok')});if(b.textContent===x[2])score++;else b.classList.add('no2');$('#feedback').innerHTML='<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="next">পরের প্রশ্ন →</button></div>';$('#next').onclick=function(){i++;next()}}})}
+ next()
+}
+
 function stop(){run++;try{speechSynthesis.cancel()}catch(e){}}
 function setTab(v){document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)})}
 function pr(s){return s.split(",").map(function(x){x=x.split(" ");return{q:x[0],a:x[1]}})}
@@ -167,9 +189,9 @@ function runMock(i){stop();var qs=[],got=[],qi=0;
   var bs=out.querySelectorAll(".o");
   bs.forEach(function(b,k){b.onclick=function(){bs.forEach(function(z,j){z.disabled=true;if(j===q.a)z.classList.add("ok")});if(k!==q.a)b.classList.add("no2");got.push({q:q,k:k});if(q.s)$("#tr").style.display="block";
    $("#nxt").innerHTML='<p><button class="btn" id="nb">'+(qi+1<qs.length?"পরের প্রশ্ন →":"ফলাফল দেখো")+'</button></p>';$("#nb").onclick=function(){qi++;nx()}}})})()}
-$("#tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;({kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock})[b.dataset.v]();scrollTo(0,0)};
+$("#tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;({start:startPage,kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock,review:reviewPage,listen:listening})[b.dataset.v]();scrollTo(0,0)};
 var root=document.documentElement;
 try{var t=localStorage.getItem("nst");if(t)root.setAttribute("data-theme",t)}catch(e){}
 $("#th").onclick=function(){var d=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches),n=d?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("nst",n)}catch(e){}};
-kana();
+startPage();
 })();
