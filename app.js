@@ -38,7 +38,7 @@ function quiz(i,s){var all=[],av=[],aa=[];ST.forEach(function(t){t.v.forEach(fun
  (function qn(){if(!c0.isConnected)return;if(qi>=qs.length){var pc=Math.round(sc/qs.length*100);if(S.bs[i]==null||pc>S.bs[i])S.bs[i]=pc;save();ct.innerHTML='<div class="qb"><div class="score">'+sc+'<small>/'+qs.length+'</small></div><p>'+(pc>=80?"দারুণ হয়েছে!":pc>=50?"ভালো। আরেকবার চেষ্টা করো।":"গল্প ও শব্দ আবার দেখে এসে চেষ্টা করো।")+'</p><button class="btn" id="re">আবার</button></div>';$("#re").onclick=function(){quiz(i,s)};return}
   var q=qs[qi],ds=shuf(q.pool.filter(function(v,j,ar){return v!==q.a&&ar.indexOf(v)===j})).slice(0,3),op=shuf(ds.concat(q.a));
   ct.innerHTML='<p class="hint">প্রশ্ন '+(qi+1)+' / '+qs.length+'</p><div class="qb">'+q.p+'</div><div class="opts">'+op.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div>';
-  var bs=ct.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===q.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===q.a)z.classList.add("ok")});if(r)sc++;else b.classList.add("no2");setTimeout(function(){qi++;qn()},r?700:1500)}})})()}
+  var bs=ct.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===q.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===q.a)z.classList.add("ok")});if(r)sc++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:q.p||q.q,answer:q.a,chosen:b.textContent,level:"N5"});}setTimeout(function(){qi++;qn()},r?700:1500)}})})()}
 
 function startPage(){stop();setTab('start');
  var words=0,known=0,stories=0;ST.forEach(function(s,i){words+=s.v.length;known+=kc(i);if(S.rd[i])stories++});
@@ -57,7 +57,7 @@ function listening(){stop();setTab('listen');var pool=[];ST.forEach(function(s){
  function next(){if(i>=q.length){out.innerHTML='<div class="qb"><div class="score">'+score+'<small>/'+q.length+'</small></div><p>শোনার অনুশীলন শেষ। '+(score>=8?'চমৎকার!':'আরেকবার শুনে অনুশীলন করো।')+'</p><button class="btn" id="again">আবার অনুশীলন</button></div>';$('#again').onclick=listening;return}
  var x=q[i],opts=shuf([x[2]].concat(shuf(pool.filter(function(y){return y!==x}).map(function(y){return y[2]})).slice(0,3)));
  out.innerHTML='<p class="hint">শুনে অর্থ বোঝো · '+(i+1)+' / '+q.length+'</p><div class="qb tc"><button class="btn" id="play">🔊 আবার শোনো</button><p class="hint">প্রথমে বাংলা অর্থ না দেখে শুনে উত্তর দাও।</p></div><div class="opts">'+opts.map(function(a){return '<button class="o">'+a+'</button>'}).join('')+'</div><div id="feedback"></div>';
- $('#play').onclick=function(){say(x[0])};say(x[0]);out.querySelectorAll('.o').forEach(function(b){b.onclick=function(){out.querySelectorAll('.o').forEach(function(z){z.disabled=true;if(z.textContent===x[2])z.classList.add('ok')});if(b.textContent===x[2])score++;else b.classList.add('no2');$('#feedback').innerHTML='<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="next">পরের প্রশ্ন →</button></div>';$('#next').onclick=function(){i++;next()}}})}
+ $('#play').onclick=function(){say(x[0])};say(x[0]);out.querySelectorAll('.o').forEach(function(b){b.onclick=function(){out.querySelectorAll('.o').forEach(function(z){z.disabled=true;if(z.textContent===x[2])z.classList.add('ok')});if(b.textContent===x[2])score++;else{b.classList.add('no2');recordWrong({kind:'listening',question:x[0],answer:x[2],chosen:b.textContent,level:'N5'});}$('#feedback').innerHTML='<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="next">পরের প্রশ্ন →</button></div>';$('#next').onclick=function(){i++;next()}}})}
  next()
 }
 
@@ -101,7 +101,7 @@ function mcq(el,it,key,n){var qs=shuf(it.map(function(x,i){return i})).slice(0,n
   var x=it[qs[qi]],ds=shuf((x.pool||pool).filter(function(v,j,ar){return v!==x.a&&v!==x.ex&&ar.indexOf(v)===j})).slice(0,3),op=shuf(ds.concat(x.a));
   el.innerHTML='<p class="hint">প্রশ্ন '+(qi+1)+' / '+qs.length+'</p><div class="qb tc"><span class="'+(x.sm?"mid":"big")+'">'+x.q+'</span>'+(x.sm?"":' <button class="btn g" id="sp">🔊</button>')+'</div><div class="opts">'+op.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div>';
   if(!x.sm)$("#sp").onclick=function(){say(x.sp||x.q)};
-  var bs=el.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===x.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===x.a)z.classList.add("ok")});if(r)sc++;else b.classList.add("no2");if(x.s&&x.sm)el.querySelector(".qb").insertAdjacentHTML("beforeend",'<div class="ro" style="flex-basis:100%">'+x.s+'</div>');setTimeout(function(){qi++;qn()},r?(x.sm&&x.s?1400:700):2000)}})})()}
+  var bs=el.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===x.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===x.a)z.classList.add("ok")});if(r)sc++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:x.q,answer:x.a,chosen:b.textContent,level:"N5"});}if(x.s&&x.sm)el.querySelector(".qb").insertAdjacentHTML("beforeend",'<div class="ro" style="flex-basis:100%">'+x.s+'</div>');setTimeout(function(){qi++;qn()},r?(x.sm&&x.s?1400:700):2000)}})})()}
 function sel(o,cur,id){return '<select id="'+id+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===cur?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'}
 function vw2(w){return{q:w[0],a:w[2],s:w[1],sp:w[0],id:"w:"+w[0]}}
 function vall(){var seen={},a=[];D.vc.forEach(function(c){c.w.forEach(function(w){if(!seen[w[0]]){seen[w[0]]=1;a.push(vw2(w))}})});return a}
@@ -177,7 +177,7 @@ function mock(){stop();setTab("mock");
 function runMock(i){stop();var qs=[],got=[],qi=0;
  D.mk[i].secs.forEach(function(sc){sc.q.forEach(function(q){qs.push({n:sc.n,p:sc.p,s:q.s,q:q.q,o:q.o,a:q.a})})});
  (function nx(){
-  if(qi>=qs.length){var by={},ok=0;got.forEach(function(g){var s=by[g.q.n]=by[g.q.n]||[0,0];s[1]++;if(g.k===g.q.a){s[0]++;ok++}});
+  if(qi>=qs.length){var by={},ok=0;got.forEach(function(g){var s=by[g.q.n]=by[g.q.n]||[0,0];s[1]++;if(g.k===g.q.a){s[0]++;ok++}else recordWrong({kind:"mock",question:g.q.q,answer:g.q.o[g.q.a],chosen:g.q.o[g.k],section:g.q.n,level:"N5"});});
    var pc=Math.round(ok/qs.length*100);if(S.mk[i]==null||pc>S.mk[i])S.mk[i]=pc;save();
    out.innerHTML='<button class="back" id="bk">← সব টেস্ট</button><div class="qb"><div class="score">'+ok+'<small>/'+qs.length+' ('+pc+'%)</small></div><p>'+(pc>=80?"শক্ত অবস্থা।":pc>=65?"ভালো, তবে দুর্বল অংশ revise করো।":pc>=50?"Review করো, কানা ও শব্দ আবার দেখো।":"Foundation (কানা, শব্দ, ব্যাকরণ) আবার পড়ো।")+'</p><p>'+Object.keys(by).map(function(k){return k+': <b>'+by[k][0]+'/'+by[k][1]+'</b>'}).join(" · ")+'</p></div>'+(ok<qs.length?'<p class="sec">ভুলগুলো</p>':"")+got.filter(function(g){return g.k!==g.q.a}).map(function(g){return '<div class="gc"><div class="bn">'+g.q.q+'</div>তোমার উত্তর: '+g.q.o[g.k]+' · সঠিক: <b>'+g.q.o[g.q.a]+'</b></div>'}).join("")+'<p style="margin-top:14px"><button class="btn" id="ag">আবার দাও</button></p>';
    $("#bk").onclick=mock;$("#ag").onclick=function(){runMock(i)};return}
@@ -190,6 +190,116 @@ function runMock(i){stop();var qs=[],got=[],qi=0;
   bs.forEach(function(b,k){b.onclick=function(){bs.forEach(function(z,j){z.disabled=true;if(j===q.a)z.classList.add("ok")});if(k!==q.a)b.classList.add("no2");got.push({q:q,k:k});if(q.s)$("#tr").style.display="block";
    $("#nxt").innerHTML='<p><button class="btn" id="nb">'+(qi+1<qs.length?"পরের প্রশ্ন →":"ফলাফল দেখো")+'</button></p>';$("#nb").onclick=function(){qi++;nx()}}})})()}
 $("#tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;({start:startPage,kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock,review:reviewPage,listen:listening})[b.dataset.v]();scrollTo(0,0)};
+
+/* ===== Japanese Learning Platform upgrade ===== */
+S.wrong = Array.isArray(S.wrong) ? S.wrong : [];
+S.daily = S.daily || {};
+S.streak = S.streak || {last:"",count:0};
+function recordWrong(x){
+  if(!x || !x.question) return;
+  var id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  S.wrong.unshift({id:id,question:String(x.question).replace(/<[^>]*>/g," ").slice(0,240),answer:String(x.answer||""),chosen:String(x.chosen||""),kind:x.kind||"quiz",section:x.section||"",level:x.level||"N5",date:new Date().toISOString()});
+  if(S.wrong.length>500)S.wrong.length=500;
+  save();
+}
+function dayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function touchStudy(){
+ var today=dayKey(),last=S.streak.last;
+ if(last!==today){
+   var y=new Date();y.setDate(y.getDate()-1);
+   var yesterday=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+   S.streak.count=last===yesterday?(S.streak.count||0)+1:1;
+   S.streak.last=today;
+ }
+ S.daily[today]=(S.daily[today]||0)+1;save();
+}
+function dashboard(){
+ stop();setTab("start");touchStudy();
+ var words=0,known=0,stories=0,kanjiKnown=0;
+ ST.forEach(function(s,i){words+=s.v.length;known+=kc(i);if(S.rd[i])stories++});
+ (D.kj||[]).forEach(function(x,i){if(S.k2["kkj-"+i]||S.k2["kanji-"+i])kanjiKnown++});
+ var pct=words?Math.round(known/words*100):0;
+ var week=0;for(var n=0;n<7;n++){var d=new Date();d.setDate(d.getDate()-n);var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");week+=(S.daily[k]||0)}
+ var recent=S.wrong.slice(0,3);
+ out.innerHTML='<section class="welcome"><p class="eyebrow">তোমার Japanese Learning Journey</p><h1>今日も頑張ろう!</h1><p>প্রতিদিন অল্প অল্প করে N5 থেকে N1-এর পথে এগিয়ে চলো।</p></section>'+
+ '<div class="stats-grid"><div class="pg stat"><b class="stat-num">'+known+'</b><span>শব্দ জানা</span><small>মোট '+words+'</small></div><div class="pg stat"><b class="stat-num">'+kanjiKnown+'</b><span>কানজি চেনা</span><small>মোট '+(D.kj||[]).length+'</small></div><div class="pg stat"><b class="stat-num">'+(S.streak.count||0)+' 🔥</b><span>দিনের ধারা</span><small>Daily streak</small></div><div class="pg stat"><b class="stat-num">'+week+'</b><span>এই সপ্তাহের অনুশীলন</span><small>Practice sessions</small></div></div>'+
+ '<div class="pg"><div class="progress-head"><b>N5 শব্দ শেখার অগ্রগতি</b><strong>'+pct+'%</strong></div><div class="trk"><i style="width:'+pct+'%"></i></div><p class="hint">'+known+' / '+words+' শব্দ · '+stories+' / '+ST.length+' গল্প পড়া</p></div>'+
+ '<h2 class="sec">আজকের শেখার কাজ</h2><div class="cards"><button class="st task" data-go="vw"><b>১০টি শব্দ শিখো</b><small>কার্ড ও কুইজ</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="gw"><b>ব্যাকরণ অনুশীলন</b><small>Particle ও Grammar</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="listen"><b>Listening Practice</b><small>শুনে সঠিক অর্থ বেছে নাও</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="speak"><b>Speaking Practice</b><small>শুনে বলো ও নিজের কণ্ঠ রেকর্ড করো</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="write"><b>Kanji Writing</b><small>ক্যানভাসে কানজি লেখো</small><span class="taskgo">শুরু করো →</span></button></div>'+
+ '<div class="gc"><div class="progress-head"><b>ভুল উত্তরের খাতা</b><strong>'+S.wrong.length+'টি</strong></div><p class="hint">ভুল হওয়া প্রশ্নগুলো আবার দেখে সঠিক উত্তর মনে রাখো।</p><button class="btn" id="wrongGo">খাতা খোলো →</button> <button class="btn g" id="backup">Progress Backup</button></div>'+
+ '<h2 class="sec">JLPT কোর্সসমূহ</h2><div class="level-grid">'+["N5","N4","N3","N2","N1"].map(function(l,i){return '<button class="level-card '+(i===0?"available":"planned")+'" data-level="'+l+'"><b>'+l+'</b><small>'+(i===0?"বর্তমান পাঠ উপলব্ধ":"কোর্স কাঠামো প্রস্তুত · পাঠ যোগ হবে")+'</small></button>'}).join("")+'</div>'+
+ '<h2 class="sec">সাম্প্রতিক ভুল</h2>'+(recent.length?recent.map(function(w){return '<div class="gc"><b>'+w.level+' · '+w.kind+'</b><div class="jp">'+w.question+'</div><small>সঠিক উত্তর: '+w.answer+'</small></div>'}).join(""):'<p class="hint">এখনো কোনো ভুল উত্তর সংরক্ষিত হয়নি।')+
+ '<p class="hint">এই সংস্করণে N5-এর মূল পাঠ সক্রিয়। N4–N1-এর কোর্স কাঠামো দেখানো হচ্ছে; তাদের পাঠ ও পরীক্ষা এখনো যোগ করা হয়নি।</p>';
+ out.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){var k=b.dataset.go;({vw:vw,gw:gw,listen:listening,speak:speaking,write:writing})[k]();scrollTo(0,0)}});
+ out.querySelectorAll("[data-level]").forEach(function(b){b.onclick=function(){courseMap(b.dataset.level)}});
+ $("#wrongGo").onclick=wrongBook;
+ $("#backup").onclick=function(){var blob=new Blob([JSON.stringify({app:"Japanese Shikhi",version:2,exported:new Date().toISOString(),progress:S},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="japanese-shikhi-progress-backup.json";a.click();URL.revokeObjectURL(a.href)};
+}
+function courseMap(level){
+ stop();setTab("start");
+ var info={N5:["শুরু থেকে দৈনন্দিন জাপানি","কানা, মৌলিক শব্দ, প্রাথমিক ব্যাকরণ, কানজি, পড়া, শোনা"],N4:["প্রাথমিক কথোপকথনের বিস্তার","আরও শব্দভাণ্ডার, verb form, দৈনন্দিন পরিস্থিতি, সহজ পাঠ"],N3:["মধ্যবর্তী জাপানি","জটিল বাক্য, প্রসঙ্গভিত্তিক শব্দ, সংবাদ ও দীর্ঘ পাঠ"],N2:["উচ্চ-মধ্যবর্তী জাপানি","সূক্ষ্ম ব্যাকরণ, আনুষ্ঠানিক ভাষা, দীর্ঘ শ্রবণ ও পাঠ"],N1:["উন্নত জাপানি","উচ্চস্তরের শব্দ, বিমূর্ত লেখা, সংবাদ, প্রবন্ধ ও বক্তৃতা"]};
+ out.innerHTML='<button class="back" id="backDash">← Dashboard</button><div class="welcome"><p class="eyebrow">JLPT COURSE PATH</p><h1>'+level+' · '+info[level][0]+'</h1><p>'+info[level][1]+'</p></div>'+
+ (level==="N5"?'<div class="gc"><b>এই কোর্সের পাঠ সক্রিয়</b><p>বর্তমান N5-এর কানা, শব্দ, ব্যাকরণ, কানজি, গল্প, Listening ও Mock Test ব্যবহার করতে পারো।</p><button class="btn" id="openN5">N5 পাঠ শুরু করো</button></div>':'<div class="gc"><b>এই কোর্সের কাঠামো তৈরি</b><p>এই ZIP-এ এই স্তরের নির্ভরযোগ্য পাঠ, শব্দতালিকা ও পরীক্ষার ডেটা এখনো নেই। তাই অসম্পূর্ণ বা বানানো পাঠ দেখানো হচ্ছে না।</p><span class="hint">পরবর্তী কনটেন্ট প্যাকেজে পাঠ, অডিও, ব্যাখ্যা ও পরীক্ষা যুক্ত করতে হবে।</span></div>')+
+ '<div class="cards">'+["Vocabulary","Grammar","Kanji","Reading","Listening","Mock Test"].map(function(x){return '<div class="gc"><b>'+x+'</b><small>এই স্তরের কনটেন্ট যোগ হলে এখানে পাওয়া যাবে।</small></div>'}).join("")+'</div>';
+ $("#backDash").onclick=dashboard;if($("#openN5"))$("#openN5").onclick=home;
+}
+function wrongBook(){
+ stop();setTab("wrong");
+ var list=S.wrong;
+ out.innerHTML='<button class="back" id="bkDash">← Dashboard</button><h2 class="sec">ভুল উত্তরের খাতা</h2><p class="hint">কুইজ, মক টেস্ট ও Listening-এ ভুল হওয়া উত্তরগুলো এখানে জমা থাকবে।</p><div class="pg"><b>'+list.length+'</b>টি সংরক্ষিত ভুল <button class="btn g" id="clearWrong">সব মুছো</button></div><div id="wrongList">'+(list.length?list.map(function(w,i){return '<div class="gc"><div class="progress-head"><b>'+(i+1)+'. '+w.level+' · '+w.kind+'</b><small>'+new Date(w.date).toLocaleDateString("bn-BD")+'</small></div><div class="jp">'+w.question+'</div><p class="hint">তোমার উত্তর: <span class="wrong-answer">'+w.chosen+'</span></p><p>সঠিক উত্তর: <b class="right-answer">'+w.answer+'</b></p><button class="btn g" data-remove="'+w.id+'">এই প্রশ্ন বাদ দাও</button></div>'}).join(""):'<div class="gc">এখনো কোনো ভুল উত্তর নেই। কুইজ অনুশীলন করলে ভুলগুলো এখানে জমা হবে।</div>')+'</div>';
+ $("#bkDash").onclick=dashboard;
+ $("#clearWrong").onclick=function(){if(confirm("সব ভুল উত্তর মুছে ফেলবে?")){S.wrong=[];save();wrongBook()}};
+ out.querySelectorAll("[data-remove]").forEach(function(b){b.onclick=function(){S.wrong=S.wrong.filter(function(w){return w.id!==b.dataset.remove});save();wrongBook()}});
+}
+function speaking(){
+ stop();setTab("speak");
+ var prompts=[["こんにちは。","Konnichiwa.","হ্যালো / শুভ দুপুর।"],["わたしは学生です。","Watashi wa gakusei desu.","আমি শিক্ষার্থী।"],["日本語を勉強しています。","Nihongo o benkyou shite imasu.","আমি জাপানি শিখছি।"],["もう一度お願いします。","Mou ichido onegaishimasu.","আরেকবার বলবেন, অনুগ্রহ করে।"],["駅はどこですか。","Eki wa doko desu ka.","স্টেশন কোথায়?"]];
+ var idx=0,stream=null,rec=null,chunks=[];
+ function render(){
+  var x=prompts[idx];
+  out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Speaking Practice</h2><p class="hint">বাক্যটি শোনো, নিজে উচ্চারণ করো, তারপর নিজের কণ্ঠ রেকর্ড করে শুনে দেখো।</p><div class="qb tc"><div class="jp" style="font-size:30px">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="sayIt">🔊 জাপানি উচ্চারণ শোনো</button></div><div class="gc"><b>নিজের উচ্চারণ রেকর্ড</b><p class="hint" id="recStatus">মাইক্রোফোন ব্যবহারের অনুমতি লাগবে। রেকর্ডিং শুধু এই ব্রাউজার সেশনে থাকবে।</p><button class="btn" id="record">● রেকর্ড শুরু</button> <button class="btn g" id="playRec" disabled>▶ রেকর্ড শুনো</button></div><div class="row"><button class="btn g" id="prev" '+(idx===0?'disabled':'')+'>← আগের</button><button class="btn" id="next">পরের বাক্য →</button></div><p class="hint">নোট: ব্রাউজারের Speech Recognition সব ডিভাইসে সমর্থিত নয়। এখানে রেকর্ড ও নিজের কণ্ঠ শোনার সুবিধা দেওয়া হয়েছে; স্বয়ংক্রিয় উচ্চারণ স্কোর দাবি করা হচ্ছে না।</p>';
+  $("#bk").onclick=dashboard;$("#sayIt").onclick=function(){say(x[0])};
+  $("#prev").onclick=function(){idx=Math.max(0,idx-1);render()};$("#next").onclick=function(){idx=(idx+1)%prompts.length;render()};
+  $("#record").onclick=async function(){
+   var btn=this,status=$("#recStatus");
+   if(rec&&rec.state==="recording"){rec.stop();btn.textContent="● আবার রেকর্ড";status.textContent="রেকর্ড শেষ। এখন শুনে দেখতে পারো।";return}
+   try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error("এই ব্রাউজারে অডিও রেকর্ড সমর্থিত নয়।");
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(stream);
+    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){var blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});var url=URL.createObjectURL(blob);var player=new Audio(url);$("#playRec").disabled=false;$("#playRec").onclick=function(){player.currentTime=0;player.play()};if(stream)stream.getTracks().forEach(function(t){t.stop()})};
+    rec.start();btn.textContent="■ রেকর্ড বন্ধ";status.textContent="রেকর্ড হচ্ছে… বাক্যটি বলো।";
+   }catch(e){status.textContent=e.message||"মাইক্রোফোন চালু করা যায়নি। HTTPS বা localhost ব্যবহার করে অনুমতি দাও।"}
+  };
+ }
+ render();
+}
+function writing(){
+ stop();setTab("write");
+ var idx=0,keys=(D.kj||[]).slice(0,40);
+ out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Kanji Writing Practice</h2><p class="hint">কানজি দেখে ক্যানভাসে নিজে লেখার অনুশীলন করো। এটি লেখার জায়গা; স্বয়ংক্রিয় stroke-order যাচাই নয়।</p><div class="gc"><div class="progress-head"><b id="kanjiChar" class="jp" style="font-size:42px">'+keys[0][0]+'</b><span id="kanjiMeaning">'+keys[0][2]+'</span></div><div class="row"><button class="btn g" id="prevK">← আগের</button><button class="btn g" id="nextK">পরের →</button></div></div><canvas id="writePad" width="700" height="420" aria-label="Kanji writing canvas"></canvas><div class="row"><button class="btn g" id="clearPad">মুছে ফেলো</button><button class="btn" id="saveKanji">এই কানজি অনুশীলন করেছি ✓</button></div><p class="hint" id="writeStatus"></p>';
+ $("#bk").onclick=dashboard;
+ var canvas=$("#writePad"),ctx=canvas.getContext("2d"),drawing=false;
+ function resizeCanvas(){var r=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;if(r.width&&canvas.width!==Math.round(r.width*ratio)){var old=canvas.toDataURL();canvas.width=Math.round(r.width*ratio);canvas.height=Math.round(420*r.width/700*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#222";ctx.clearRect(0,0,canvas.width,canvas.height);var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,r.width,420*r.width/700)};im.src=old}}
+ canvas.style.width="100%";canvas.style.height="auto";resizeCanvas();
+ function point(e){var r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ canvas.addEventListener("pointerdown",function(e){drawing=true;canvas.setPointerCapture(e.pointerId);var p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+ canvas.addEventListener("pointermove",function(e){if(!drawing)return;var p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+ ["pointerup","pointercancel"].forEach(function(ev){canvas.addEventListener(ev,function(){drawing=false})});
+ function change(n){idx=(n+keys.length)%keys.length;$("#kanjiChar").textContent=keys[idx][0];$("#kanjiMeaning").textContent=keys[idx][2];ctx.clearRect(0,0,canvas.width,canvas.height);$("#writeStatus").textContent=""}
+ $("#prevK").onclick=function(){change(idx-1)};$("#nextK").onclick=function(){change(idx+1)};
+ $("#clearPad").onclick=function(){ctx.clearRect(0,0,canvas.width,canvas.height)};
+ $("#saveKanji").onclick=function(){S.k2["write:"+keys[idx][0]]=1;save();$("#writeStatus").textContent="এই কানজির অনুশীলন সম্পন্ন হিসেবে সংরক্ষণ হয়েছে।"};
+}
+function reviewPage(){stop();setTab("review");var items=[];ST.forEach(function(s,i){s.v.forEach(function(w,k){if(!S.kn[i+"-"+k])items.push({q:w[0],a:w[2],s:w[1],id:i+"-"+k})})});out.innerHTML='<h2 class="sec">শব্দ ঝালাই</h2><p class="hint">সব বাকি শব্দ একসঙ্গে অনুশীলন করো।</p><div class="pg"><b>'+items.length+'</b>টি শব্দ ঝালাই করা বাকি</div><div id="reviewDeck"></div>';if(!items.length){$("#reviewDeck").innerHTML='<div class="gc">দারুণ! সব শব্দ জানা হিসেবে চিহ্নিত হয়েছে।</div>';return}fcards($("#reviewDeck"),items.map(function(x){return{q:x.q,a:x.a,s:x.s,id:"review:"+x.id,sp:x.q}}),"review")}
+function setUpgradeTabs(){
+ var nav=$("#tabs");
+ [["wrong","ভুল খাতা"],["speak","বলা"],["write","কানজি লেখা"],["levels","N5–N1"]].forEach(function(x){if(!nav.querySelector('[data-v="'+x[0]+'"]')){var b=document.createElement("button");b.dataset.v=x[0];b.textContent=x[1];nav.appendChild(b)}});
+ nav.onclick=function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.v;var routes={start:dashboard,kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock,review:reviewPage,listen:listening,wrong:wrongBook,speak:speaking,write:writing,levels:function(){courseMap("N5")}};if(routes[v]){routes[v]();scrollTo(0,0)}};
+}
+setUpgradeTabs();
+startPage=dashboard;
+reviewPage=reviewPage;
+
 var root=document.documentElement;
 try{var t=localStorage.getItem("nst");if(t)root.setAttribute("data-theme",t)}catch(e){}
 $("#th").onclick=function(){var d=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches),n=d?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("nst",n)}catch(e){}};
