@@ -71,7 +71,3 @@ Clean indigo-ink reading UI with a hanko stamp mark, Web Speech API (`ja-JP`) au
 ## 🤝 Contributing
 
 PRs are welcome for typo fixes, cleaner kana/kanji examples, extra N5 mock questions, or accessibility improvements. If you're eyeing **N4, N3, N2, or N1**, open an issue to coordinate structure before drafting large datasets.
-
-## 📄 License
-
-Add your preferred license (e.g., MIT) in a `LICENSE` file if publishing publicly.
