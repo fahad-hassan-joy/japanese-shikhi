@@ -4,12 +4,22 @@ var S={rd:{},kn:{},bs:{},k2:{},b2:{},ch:{},mk:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("ns")||"{}"))}catch(e){}
 function save(){try{localStorage.setItem("ns",JSON.stringify(S))}catch(e){}}
 function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
-function say(t,cb){try{if(!cb)run++;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.8;if(cb)u.onend=cb;speechSynthesis.speak(u)}catch(e){}}
+var selectedJapaneseVoice="";
+function japaneseVoices(){try{return (speechSynthesis.getVoices()||[]).filter(function(v){return /^ja(-|$)/i.test(v.lang||"")})}catch(e){return []}}
+function strokeURL(k){return "https://kan-g.vnaka.dev/k/"+k.codePointAt(0).toString(16).padStart(5,"0")+".svg"}
+function say(t,cb){
+ try{
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){if(!cb)alert("এই ব্রাউজারে Japanese speech সুবিধা নেই। Chrome বা Edge ব্যবহার করো।");return}
+  if(!cb)run++;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.82;
+  var vs=japaneseVoices(),v=vs.find(function(x){return x.name===selectedJapaneseVoice})||vs.find(function(x){return /ja[-_]JP/i.test(x.lang)})||vs[0];
+  if(v)u.voice=v;if(cb){u.onend=cb;u.onerror=cb}speechSynthesis.speak(u);
+ }catch(e){if(!cb)alert("Japanese voice চালু করা যায়নি। ডিভাইসে Japanese voice install আছে কি না দেখো।")}
+}
 function kc(i){var n=0;ST[i].v.forEach(function(x,k){if(S.kn[i+"-"+k])n++});return n}
 function home(){run++;try{speechSynthesis.cancel()}catch(e){}setTab("home");
  var rd=0,kn=0;ST.forEach(function(s,i){if(S.rd[i])rd++;kn+=kc(i)});var tv=ST.length*8;
- out.innerHTML='<div class="lv"><button class="chip on">N5</button><button class="chip" disabled>N4 · শীঘ্রই</button><button class="chip" disabled>N3 · শীঘ্রই</button><button class="chip" disabled>N2 · শীঘ্রই</button><button class="chip" disabled>N1 · শীঘ্রই</button></div><div class="pg"><b>'+rd+' / '+ST.length+'</b> গল্প পড়া হয়েছে · <b>'+kn+' / '+tv+'</b> শব্দ জানা<div class="trk"><i style="width:'+(rd+kn/8)/(ST.length*2)*100+'%"></i></div></div><div class="cards">'+ST.map(function(s,i){return '<button class="st" data-i="'+i+'"><span class="no">0'+(i+1)+'</span><span class="jt">'+s.t+'</span><span class="bt">'+s.b+'</span><small>'+s.r+'</small><span class="tg"><span class="'+(S.rd[i]?"y":"")+'">'+(S.rd[i]?"✓ পড়া":"নতুন")+'</span><span>শব্দ '+kc(i)+'/8</span>'+(S.bs[i]!=null?'<span>কুইজ '+S.bs[i]+'%</span>':"")+'</span></button>'}).join("")+'</div>';
- out.querySelectorAll(".st").forEach(function(b){b.onclick=function(){story(+b.dataset.i,"read");scrollTo(0,0)}})}
+ out.innerHTML='<div class="lv"><button class="chip on">N5</button><button class="chip" data-level="N4">N4 · পরবর্তী</button><button class="chip" disabled>N3 · Coming Soon</button><button class="chip" disabled>N2 · Coming Soon</button><button class="chip" disabled>N1 · Coming Soon</button></div><div class="pg"><b>'+rd+' / '+ST.length+'</b> গল্প পড়া হয়েছে · <b>'+kn+' / '+tv+'</b> শব্দ জানা<div class="trk"><i style="width:'+(rd+kn/8)/(ST.length*2)*100+'%"></i></div></div><div class="cards">'+ST.map(function(s,i){return '<button class="st" data-i="'+i+'"><span class="no">0'+(i+1)+'</span><span class="jt">'+s.t+'</span><span class="bt">'+s.b+'</span><small>'+s.r+'</small><span class="tg"><span class="'+(S.rd[i]?"y":"")+'">'+(S.rd[i]?"✓ পড়া":"নতুন")+'</span><span>শব্দ '+kc(i)+'/8</span>'+(S.bs[i]!=null?'<span>কুইজ '+S.bs[i]+'%</span>':"")+'</span></button>'}).join("")+'</div>';
+ out.querySelectorAll(".st").forEach(function(b){b.onclick=function(){story(+b.dataset.i,"read");scrollTo(0,0)}});var n4btn=out.querySelector("[data-level=\"N4\"]");if(n4btn)n4btn.onclick=function(){courseMap("N4")}}
 function story(i,t){run++;try{speechSynthesis.cancel()}catch(e){}cur=i;var s=ST[i];
  out.innerHTML='<button class="back" id="bk">← সব গল্প</button><div class="hd"><span class="jt">'+s.t+'</span><span class="bt">'+s.b+'</span><small>'+s.r+'</small></div><nav class="sub">'+[["read","পড়ো"],["vocab","শব্দ"],["gram","ব্যাকরণ"],["quiz","কুইজ"]].map(function(x){return '<button data-t="'+x[0]+'" class="'+(x[0]===t?"on":"")+'">'+x[1]+'</button>'}).join("")+'</nav><div id="ct"></div>';
  ct=$("#ct");$("#bk").onclick=home;
@@ -215,32 +225,32 @@ function touchStudy(){
 }
 function dashboard(){
  stop();setTab("start");touchStudy();
- var words=0,known=0,stories=0,kanjiKnown=0;
- ST.forEach(function(s,i){words+=s.v.length;known+=kc(i);if(S.rd[i])stories++});
- (D.kj||[]).forEach(function(x,i){if(S.k2["kkj-"+i]||S.k2["kanji-"+i])kanjiKnown++});
- var pct=words?Math.round(known/words*100):0;
+ var vocabAll=vall(),words=vocabAll.length,known=0,stories=0,kanjiKnown=0;
+ vocabAll.forEach(function(x){if(S.k2[x.id])known++});ST.forEach(function(s,i){if(S.rd[i])stories++});
+ (D.kj||[]).forEach(function(x){if(S.k2["write:"+x[0]])kanjiKnown++});
+ var pct=words?Math.round(known/words*100):0,gate=n5Complete();
  var week=0;for(var n=0;n<7;n++){var d=new Date();d.setDate(d.getDate()-n);var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");week+=(S.daily[k]||0)}
  var recent=S.wrong.slice(0,3);
- out.innerHTML='<section class="welcome"><p class="eyebrow">তোমার Japanese Learning Journey</p><h1>今日も頑張ろう!</h1><p>প্রতিদিন অল্প অল্প করে N5 থেকে N1-এর পথে এগিয়ে চলো।</p></section>'+
- '<div class="stats-grid"><div class="pg stat"><b class="stat-num">'+known+'</b><span>শব্দ জানা</span><small>মোট '+words+'</small></div><div class="pg stat"><b class="stat-num">'+kanjiKnown+'</b><span>কানজি চেনা</span><small>মোট '+(D.kj||[]).length+'</small></div><div class="pg stat"><b class="stat-num">'+(S.streak.count||0)+' 🔥</b><span>দিনের ধারা</span><small>Daily streak</small></div><div class="pg stat"><b class="stat-num">'+week+'</b><span>এই সপ্তাহের অনুশীলন</span><small>Practice sessions</small></div></div>'+
- '<div class="pg"><div class="progress-head"><b>N5 শব্দ শেখার অগ্রগতি</b><strong>'+pct+'%</strong></div><div class="trk"><i style="width:'+pct+'%"></i></div><p class="hint">'+known+' / '+words+' শব্দ · '+stories+' / '+ST.length+' গল্প পড়া</p></div>'+
- '<h2 class="sec">আজকের শেখার কাজ</h2><div class="cards"><button class="st task" data-go="vw"><b>১০টি শব্দ শিখো</b><small>কার্ড ও কুইজ</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="gw"><b>ব্যাকরণ অনুশীলন</b><small>Particle ও Grammar</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="listen"><b>Listening Practice</b><small>শুনে সঠিক অর্থ বেছে নাও</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="speak"><b>Speaking Practice</b><small>শুনে বলো ও নিজের কণ্ঠ রেকর্ড করো</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="write"><b>Kanji Writing</b><small>ক্যানভাসে কানজি লেখো</small><span class="taskgo">শুরু করো →</span></button></div>'+
+ out.innerHTML='<section class="welcome"><p class="eyebrow">তোমার Japanese Learning Journey</p><h1>今日も頑張ろう!</h1><p>প্রথমে N5 ভালোভাবে শেষ করো, তারপর N4-এ এগিয়ে চলো।</p></section>'+
+ '<div class="stats-grid"><div class="pg stat"><b class="stat-num">'+known+'</b><span>N5 শব্দ জানা</span><small>মোট '+words+'</small></div><div class="pg stat"><b class="stat-num">'+kanjiKnown+'</b><span>কানজি লেখা</span><small>মোট '+(D.kj||[]).length+'</small></div><div class="pg stat"><b class="stat-num">'+(S.streak.count||0)+' 🔥</b><span>দিনের ধারা</span><small>Daily streak</small></div><div class="pg stat"><b class="stat-num">'+week+'</b><span>এই সপ্তাহের অনুশীলন</span><small>Practice sessions</small></div></div>'+
+ '<div class="pg"><div class="progress-head"><b>N5 শেখার অগ্রগতি</b><strong>'+pct+'%</strong></div><div class="trk"><i style="width:'+pct+'%"></i></div><p class="hint">'+known+' / '+words+' কোর্সের শব্দ · '+stories+' / '+ST.length+' গল্প পড়া</p></div>'+
+ '<h2 class="sec">আজকের শেখার কাজ</h2><div class="cards"><button class="st task" data-go="vw"><b>শব্দ শিখি</b><small>Vocabulary ও Flashcard</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="gw"><b>ব্যাকরণ অনুশীলন</b><small>Grammar ও Particle</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="listen"><b>Listening Practice</b><small>শুনে সঠিক অর্থ বেছে নাও</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="speak"><b>Speaking Practice</b><small>শুনে বলো ও নিজের কণ্ঠ রেকর্ড করো</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="write"><b>Kanji Writing</b><small>সব N5 কানজি লেখার অনুশীলন</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="mock"><b>Final Mock Test</b><small>নিজের প্রস্তুতি যাচাই করো</small><span class="taskgo">শুরু করো →</span></button></div>'+
  '<div class="gc"><div class="progress-head"><b>ভুল উত্তরের খাতা</b><strong>'+S.wrong.length+'টি</strong></div><p class="hint">ভুল হওয়া প্রশ্নগুলো আবার দেখে সঠিক উত্তর মনে রাখো।</p><button class="btn" id="wrongGo">খাতা খোলো →</button> <button class="btn g" id="backup">Progress Backup</button></div>'+
- '<h2 class="sec">JLPT কোর্সসমূহ</h2><div class="level-grid">'+["N5","N4","N3","N2","N1"].map(function(l,i){return '<button class="level-card '+(i===0?"available":"planned")+'" data-level="'+l+'"><b>'+l+'</b><small>'+(i===0?"বর্তমান পাঠ উপলব্ধ":"কোর্স কাঠামো প্রস্তুত · পাঠ যোগ হবে")+'</small></button>'}).join("")+'</div>'+
+ '<h2 class="sec">তোমার কোর্স</h2><div class="level-grid"><button class="level-card available" data-level="N5"><b>JLPT N5</b><small>বর্তমান কোর্স · শেখা শুরু করো</small></button><button class="level-card '+(gate.ok?'available':'planned')+'" data-level="N4"><b>JLPT N4</b><small>'+(gate.ok?'N5 সম্পন্ন · আনলক':'N5 শেষ করলে আনলক হবে')+'</small></button></div>'+
+ '<h2 class="sec">পরবর্তী লেভেল</h2><div class="level-grid">'+["N3","N2","N1"].map(function(l){return '<div class="level-card planned"><b>'+l+'</b><small>Coming Soon</small></div>'}).join("")+'</div>'+
  '<h2 class="sec">সাম্প্রতিক ভুল</h2>'+(recent.length?recent.map(function(w){return '<div class="gc"><b>'+w.level+' · '+w.kind+'</b><div class="jp">'+w.question+'</div><small>সঠিক উত্তর: '+w.answer+'</small></div>'}).join(""):'<p class="hint">এখনো কোনো ভুল উত্তর সংরক্ষিত হয়নি।')+
- '<p class="hint">এই সংস্করণে N5-এর মূল পাঠ সক্রিয়। N4–N1-এর কোর্স কাঠামো দেখানো হচ্ছে; তাদের পাঠ ও পরীক্ষা এখনো যোগ করা হয়নি।</p>';
- out.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){var k=b.dataset.go;({vw:vw,gw:gw,listen:listening,speak:speaking,write:writing})[k]();scrollTo(0,0)}});
+ '<p class="hint">N5-এর বিদ্যমান পাঠ ও বিস্তৃত শব্দভান্ডার এবং N4-এর সংগঠিত পাঠ-প্যাক ব্যবহার করো। N3–N1 আপাতত Coming Soon।</p>';
+ out.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){var k=b.dataset.go;({vw:vw,gw:gw,listen:listening,speak:speaking,write:writing,mock:mock})[k]();scrollTo(0,0)}});
  out.querySelectorAll("[data-level]").forEach(function(b){b.onclick=function(){courseMap(b.dataset.level)}});
  $("#wrongGo").onclick=wrongBook;
- $("#backup").onclick=function(){var blob=new Blob([JSON.stringify({app:"Japanese Shikhi",version:2,exported:new Date().toISOString(),progress:S},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="japanese-shikhi-progress-backup.json";a.click();URL.revokeObjectURL(a.href)};
+ $("#backup").onclick=function(){var blob=new Blob([JSON.stringify({app:"Japanese Shikhi",version:3,exported:new Date().toISOString(),progress:S},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="japanese-shikhi-progress-backup.json";a.click();URL.revokeObjectURL(a.href)};
 }
 function courseMap(level){
- stop();setTab("start");
- var info={N5:["শুরু থেকে দৈনন্দিন জাপানি","কানা, মৌলিক শব্দ, প্রাথমিক ব্যাকরণ, কানজি, পড়া, শোনা"],N4:["প্রাথমিক কথোপকথনের বিস্তার","আরও শব্দভাণ্ডার, verb form, দৈনন্দিন পরিস্থিতি, সহজ পাঠ"],N3:["মধ্যবর্তী জাপানি","জটিল বাক্য, প্রসঙ্গভিত্তিক শব্দ, সংবাদ ও দীর্ঘ পাঠ"],N2:["উচ্চ-মধ্যবর্তী জাপানি","সূক্ষ্ম ব্যাকরণ, আনুষ্ঠানিক ভাষা, দীর্ঘ শ্রবণ ও পাঠ"],N1:["উন্নত জাপানি","উচ্চস্তরের শব্দ, বিমূর্ত লেখা, সংবাদ, প্রবন্ধ ও বক্তৃতা"]};
- out.innerHTML='<button class="back" id="backDash">← Dashboard</button><div class="welcome"><p class="eyebrow">JLPT COURSE PATH</p><h1>'+level+' · '+info[level][0]+'</h1><p>'+info[level][1]+'</p></div>'+
- (level==="N5"?'<div class="gc"><b>এই কোর্সের পাঠ সক্রিয়</b><p>বর্তমান N5-এর কানা, শব্দ, ব্যাকরণ, কানজি, গল্প, Listening ও Mock Test ব্যবহার করতে পারো।</p><button class="btn" id="openN5">N5 পাঠ শুরু করো</button></div>':'<div class="gc"><b>এই কোর্সের কাঠামো তৈরি</b><p>এই ZIP-এ এই স্তরের নির্ভরযোগ্য পাঠ, শব্দতালিকা ও পরীক্ষার ডেটা এখনো নেই। তাই অসম্পূর্ণ বা বানানো পাঠ দেখানো হচ্ছে না।</p><span class="hint">পরবর্তী কনটেন্ট প্যাকেজে পাঠ, অডিও, ব্যাখ্যা ও পরীক্ষা যুক্ত করতে হবে।</span></div>')+
- '<div class="cards">'+["Vocabulary","Grammar","Kanji","Reading","Listening","Mock Test"].map(function(x){return '<div class="gc"><b>'+x+'</b><small>এই স্তরের কনটেন্ট যোগ হলে এখানে পাওয়া যাবে।</small></div>'}).join("")+'</div>';
- $("#backDash").onclick=dashboard;if($("#openN5"))$("#openN5").onclick=home;
+ stop();setTab("levels");
+ if(level==="N4"){n4Hub();return}
+ if(level!=="N5"){dashboard();return}
+ out.innerHTML='<button class="back" id="backDash">← Dashboard</button><div class="welcome"><p class="eyebrow">প্রথম ধাপ · JLPT COURSE</p><h1>N5 · একদম শুরু থেকে</h1><p>কানা, শব্দ, ব্যাকরণ, কানজি, পড়া, শোনা ও পরীক্ষা—N5-এর ভিত্তি মজবুত করো।</p></div><div class="gc"><b>N5 পাঠ সক্রিয়</b><p>তোমার বর্তমান N5 পাঠ, গল্প, Vocabulary, Grammar, Kanji, Listening ও Mock Test ব্যবহার করো।</p><button class="btn" id="openN5">N5 পাঠ শুরু করো</button></div><div class="gc"><b>N4 আনলক করার নিয়ম</b><p>সব N5 শব্দের অন্তত ৮০% জানা, সব N5 গল্প পড়া, সব N5 কানজির অন্তত ৮০% লেখার অনুশীলন এবং Final Mock-এ ৮০% বা বেশি পেতে হবে।</p></div>';
+ $("#backDash").onclick=dashboard;$("#openN5").onclick=home;
 }
 function wrongBook(){
  stop();setTab("wrong");
@@ -256,8 +266,8 @@ function speaking(){
  var idx=0,stream=null,rec=null,chunks=[];
  function render(){
   var x=prompts[idx];
-  out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Speaking Practice</h2><p class="hint">বাক্যটি শোনো, নিজে উচ্চারণ করো, তারপর নিজের কণ্ঠ রেকর্ড করে শুনে দেখো।</p><div class="qb tc"><div class="jp" style="font-size:30px">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="sayIt">🔊 জাপানি উচ্চারণ শোনো</button></div><div class="gc"><b>নিজের উচ্চারণ রেকর্ড</b><p class="hint" id="recStatus">মাইক্রোফোন ব্যবহারের অনুমতি লাগবে। রেকর্ডিং শুধু এই ব্রাউজার সেশনে থাকবে।</p><button class="btn" id="record">● রেকর্ড শুরু</button> <button class="btn g" id="playRec" disabled>▶ রেকর্ড শুনো</button></div><div class="row"><button class="btn g" id="prev" '+(idx===0?'disabled':'')+'>← আগের</button><button class="btn" id="next">পরের বাক্য →</button></div><p class="hint">নোট: ব্রাউজারের Speech Recognition সব ডিভাইসে সমর্থিত নয়। এখানে রেকর্ড ও নিজের কণ্ঠ শোনার সুবিধা দেওয়া হয়েছে; স্বয়ংক্রিয় উচ্চারণ স্কোর দাবি করা হচ্ছে না।</p>';
-  $("#bk").onclick=dashboard;$("#sayIt").onclick=function(){say(x[0])};
+  out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Speaking Practice</h2><p class="hint">বাক্যটি শোনো, নিজে উচ্চারণ করো, তারপর নিজের কণ্ঠ রেকর্ড করে শুনে দেখো।</p><div class="qb tc"><div class="jp" style="font-size:30px">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="sayIt">🔊 জাপানি উচ্চারণ শোনো</button></div><div class="voice-panel"><label for="voiceChoice">Japanese voice:</label><select id="voiceChoice"><option value="">ডিভাইসের সেরা Japanese voice</option></select><small class="hint">এটি ডিভাইসের TTS voice; native speaker-এর রেকর্ড করা অডিও নয়।</small></div><div class="gc"><b>নিজের উচ্চারণ রেকর্ড</b><p class="hint" id="recStatus">মাইক্রোফোন ব্যবহারের অনুমতি লাগবে। রেকর্ডিং শুধু এই ব্রাউজার সেশনে থাকবে।</p><button class="btn" id="record">● রেকর্ড শুরু</button> <button class="btn g" id="playRec" disabled>▶ রেকর্ড শুনো</button></div><div class="row"><button class="btn g" id="prev" '+(idx===0?'disabled':'')+'>← আগের</button><button class="btn" id="next">পরের বাক্য →</button></div><p class="hint">নোট: ব্রাউজারের Speech Recognition সব ডিভাইসে সমর্থিত নয়। এখানে রেকর্ড ও নিজের কণ্ঠ শোনার সুবিধা দেওয়া হয়েছে; স্বয়ংক্রিয় উচ্চারণ স্কোর দাবি করা হচ্ছে না।</p>';
+  $("#bk").onclick=dashboard;var voiceSel=$("#voiceChoice");function fillVoices(){var vs=japaneseVoices(),old=selectedJapaneseVoice;voiceSel.innerHTML="";var auto=document.createElement("option");auto.value="";auto.textContent="ডিভাইসের সেরা Japanese voice";voiceSel.appendChild(auto);vs.forEach(function(v){var o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";voiceSel.appendChild(o)});voiceSel.value=old||""}fillVoices();if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=fillVoices;voiceSel.onchange=function(){selectedJapaneseVoice=this.value};$("#sayIt").onclick=function(){say(x[0])};
   $("#prev").onclick=function(){idx=Math.max(0,idx-1);render()};$("#next").onclick=function(){idx=(idx+1)%prompts.length;render()};
   $("#record").onclick=async function(){
    var btn=this,status=$("#recStatus");
@@ -275,8 +285,8 @@ function speaking(){
 }
 function writing(){
  stop();setTab("write");
- var idx=0,keys=(D.kj||[]).slice(0,40);
- out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Kanji Writing Practice</h2><p class="hint">কানজি দেখে ক্যানভাসে নিজে লেখার অনুশীলন করো। এটি লেখার জায়গা; স্বয়ংক্রিয় stroke-order যাচাই নয়।</p><div class="gc"><div class="progress-head"><b id="kanjiChar" class="jp" style="font-size:42px">'+keys[0][0]+'</b><span id="kanjiMeaning">'+keys[0][2]+'</span></div><div class="row"><button class="btn g" id="prevK">← আগের</button><button class="btn g" id="nextK">পরের →</button></div></div><canvas id="writePad" width="700" height="420" aria-label="Kanji writing canvas"></canvas><div class="row"><button class="btn g" id="clearPad">মুছে ফেলো</button><button class="btn" id="saveKanji">এই কানজি অনুশীলন করেছি ✓</button></div><p class="hint" id="writeStatus"></p>';
+ var idx=0,keys=(D.kj||[]);
+ out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Kanji Writing Practice</h2><p class="hint">কানজি দেখে ক্যানভাসে নিজে লেখার অনুশীলন করো। পাশের নম্বরযুক্ত স্ট্রোক-চিত্র দেখে সঠিক ক্রমে লেখার অনুশীলন করো। ক্যানভাস নিজে থেকে লেখা যাচাই করে না।</p><div class="gc"><div class="progress-head"><b id="kanjiChar" class="jp" style="font-size:42px">'+keys[0][0]+'</b><span id="kanjiMeaning">'+keys[0][2]+'</span></div><p class="hint">স্ট্রোকের ক্রমের নম্বরযুক্ত চিত্র (ইন্টারনেট প্রয়োজন)</p><img id="strokeGuide" class="stroke-guide" alt="Kanji stroke order" src="'+strokeURL(keys[0][0])+'" onerror="this.hidden=true"><small>Stroke data: KanjiVG / Kan-G · CC BY-SA 3.0</small><div class="row"><button class="btn g" id="prevK">← আগের</button><button class="btn g" id="nextK">পরের →</button></div></div><canvas id="writePad" width="700" height="420" aria-label="Kanji writing canvas"></canvas><div class="row"><button class="btn g" id="clearPad">মুছে ফেলো</button><button class="btn" id="saveKanji">এই কানজি অনুশীলন করেছি ✓</button></div><p class="hint" id="writeStatus"></p>';
  $("#bk").onclick=dashboard;
  var canvas=$("#writePad"),ctx=canvas.getContext("2d"),drawing=false;
  function resizeCanvas(){var r=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;if(r.width&&canvas.width!==Math.round(r.width*ratio)){var old=canvas.toDataURL();canvas.width=Math.round(r.width*ratio);canvas.height=Math.round(420*r.width/700*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#222";ctx.clearRect(0,0,canvas.width,canvas.height);var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,r.width,420*r.width/700)};im.src=old}}
@@ -285,15 +295,242 @@ function writing(){
  canvas.addEventListener("pointerdown",function(e){drawing=true;canvas.setPointerCapture(e.pointerId);var p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
  canvas.addEventListener("pointermove",function(e){if(!drawing)return;var p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
  ["pointerup","pointercancel"].forEach(function(ev){canvas.addEventListener(ev,function(){drawing=false})});
- function change(n){idx=(n+keys.length)%keys.length;$("#kanjiChar").textContent=keys[idx][0];$("#kanjiMeaning").textContent=keys[idx][2];ctx.clearRect(0,0,canvas.width,canvas.height);$("#writeStatus").textContent=""}
+ function change(n){idx=(n+keys.length)%keys.length;$("#kanjiChar").textContent=keys[idx][0];$("#kanjiMeaning").textContent=keys[idx][2];var sg=$("#strokeGuide");if(sg){sg.hidden=false;sg.style.display="block";sg.src=strokeURL(keys[idx][0])}ctx.clearRect(0,0,canvas.width,canvas.height);$("#writeStatus").textContent=""}
  $("#prevK").onclick=function(){change(idx-1)};$("#nextK").onclick=function(){change(idx+1)};
  $("#clearPad").onclick=function(){ctx.clearRect(0,0,canvas.width,canvas.height)};
  $("#saveKanji").onclick=function(){S.k2["write:"+keys[idx][0]]=1;save();$("#writeStatus").textContent="এই কানজির অনুশীলন সম্পন্ন হিসেবে সংরক্ষণ হয়েছে।"};
 }
-function reviewPage(){stop();setTab("review");var items=[];ST.forEach(function(s,i){s.v.forEach(function(w,k){if(!S.kn[i+"-"+k])items.push({q:w[0],a:w[2],s:w[1],id:i+"-"+k})})});out.innerHTML='<h2 class="sec">শব্দ ঝালাই</h2><p class="hint">সব বাকি শব্দ একসঙ্গে অনুশীলন করো।</p><div class="pg"><b>'+items.length+'</b>টি শব্দ ঝালাই করা বাকি</div><div id="reviewDeck"></div>';if(!items.length){$("#reviewDeck").innerHTML='<div class="gc">দারুণ! সব শব্দ জানা হিসেবে চিহ্নিত হয়েছে।</div>';return}fcards($("#reviewDeck"),items.map(function(x){return{q:x.q,a:x.a,s:x.s,id:"review:"+x.id,sp:x.q}}),"review")}
+function reviewPage(){stop();setTab("review");var items=vall().filter(function(x){return !S.k2[x.id]});out.innerHTML='<h2 class="sec">শব্দ ঝালাই</h2><p class="hint">N5-এর সব অধ্যায়ের বাকি শব্দ এখানে অনুশীলন করো। কার্ড উল্টে অর্থ দেখো, মনে করতে পারলে “জানি” চাপো।</p><div class="pg"><b>'+items.length+'</b>টি শব্দ ঝালাই করা বাকি</div><div id="reviewDeck"></div>';if(!items.length){$("#reviewDeck").innerHTML='<div class="gc">দারুণ! সব N5 শব্দ জানা হিসেবে চিহ্নিত হয়েছে।</div>';return}fcards($("#reviewDeck"),items,"reviewAll")}
+
+/* N4 content pack: carefully scoped starter units; expand before claiming full JLPT coverage. */
+var N4V=[
+["安心","あんしん","স্বস্তি / নিশ্চিন্ততা"],["安全","あんぜん","নিরাপদ"],["意見","いけん","মতামত"],["以上","いじょう","এর বেশি / উপরে"],["以内","いない","এর মধ্যে"],["運転","うんてん","গাড়ি চালানো"],["受付","うけつけ","রিসেপশন"],["選ぶ","えらぶ","বেছে নেওয়া"],["遅れる","おくれる","দেরি হওয়া"],["思い出す","おもいだす","মনে পড়া"],["会社員","かいしゃいん","কোম্পানির কর্মী"],["会議","かいぎ","সভা"],["帰り","かえり","ফেরার পথ"],["変える","かえる","পরিবর্তন করা"],["気分","きぶん","মনের অবস্থা"],["急ぐ","いそぐ","তাড়াহুড়া করা"],["決める","きめる","সিদ্ধান্ত নেওয়া"],["計画","けいかく","পরিকল্পনা"],["経験","けいけん","অভিজ্ঞতা"],["故障","こしょう","নষ্ট / বিকল হওয়া"],["答え","こたえ","উত্তর"],["最近","さいきん","সম্প্রতি"],["最後","さいご","শেষ"],["探す","さがす","খোঁজা"],["下がる","さがる","নিচে নামা / কমা"],["市役所","しやくしょ","সিটি হল / পৌরসভা"],["準備","じゅんび","প্রস্তুতি"],["紹介","しょうかい","পরিচয় করিয়ে দেওয়া"],["心配","しんぱい","দুশ্চিন্তা"],["十分","じゅうぶん","যথেষ্ট"],["説明","せつめい","ব্যাখ্যা"],["相談","そうだん","পরামর্শ"],["続ける","つづける","চালিয়ে যাওয়া"],["手伝う","てつだう","সাহায্য করা"],["特別","とくべつ","বিশেষ"],["直す","なおす","ঠিক করা"],["習う","ならう","শেখা"],["似る","にる","মিল থাকা"],["必要","ひつよう","প্রয়োজনীয়"],["復習","ふくしゅう","পুনরাবৃত্তি"],["文化","ぶんか","সংস্কৃতি"],["間に合う","まにあう","সময়মতো পৌঁছানো"],["迎える","むかえる","অভ্যর্থনা করা / নিতে যাওয়া"],["約束","やくそく","প্রতিশ্রুতি / অ্যাপয়েন্টমেন্ট"],["用意","ようい","প্রস্তুত রাখা"],["理由","りゆう","কারণ"],["連絡","れんらく","যোগাযোগ"],["忘れ物","わすれもの","ফেলে আসা জিনিস"],["見つける","みつける","খুঁজে পাওয়া"],["間違える","まちがえる","ভুল করা"]
+];
+var N4G=[
+["～そうです（様態）","দেখে মনে হয় / হতে যাচ্ছে।","雨が降りそうです。","মনে হচ্ছে বৃষ্টি হবে।"],
+["～そうです（伝聞）","শোনা তথ্য জানাতে ব্যবহৃত হয়।","田中さんは来ないそうです。","শুনেছি তানাকা-সান আসবেন না।"],
+["～ようです","মনে হয় / দেখে অনুমান করা।","外は寒いようです。","বাইরে ঠান্ডা মনে হচ্ছে।"],
+["～みたいです","～ようです-এর কথ্য রূপ।","この店は有名みたいです。","এই দোকানটি বিখ্যাত মনে হয়।"],
+["～てしまう","কাজ শেষ হয়ে যাওয়া বা অনিচ্ছাকৃত ভুল বোঝায়।","財布を忘れてしまいました。","মানিব্যাগটি ভুলে ফেলে এসেছি।"],
+["～ておく","আগে থেকে প্রস্তুতি হিসেবে করে রাখা।","旅行の前に切符を買っておきます。","ভ্রমণের আগে টিকিট কিনে রাখব।"],
+["～ながら","একই সময়ে দুটি কাজ করা।","音楽を聞きながら勉強します。","গান শুনতে শুনতে পড়ি।"],
+["～ば","শর্ত: যদি... তাহলে।","時間があれば、行きます。","সময় থাকলে যাব।"],
+["～たら","কোনো ঘটনা/শর্ত ঘটলে।","家に帰ったら、電話します。","বাড়ি ফিরলে ফোন করব।"],
+["～なら","কোনো প্রসঙ্গ ধরে পরামর্শ বা শর্ত।","日本へ行くなら、京都がいいです。","জাপানে গেলে কিয়োতো ভালো।"],
+["～ても","যদিও / করলেও।","雨が降っても、出かけます。","বৃষ্টি হলেও বাইরে যাব।"],
+["～なくてもいい","না করলেও চলবে।","明日は来なくてもいいです。","আগামীকাল না এলেও চলবে।"],
+["～なければならない","অবশ্যই করতে হবে।","宿題をしなければなりません。","বাড়ির কাজ করতেই হবে।"],
+["～ことがある","কখনো কখনো এমন ঘটে / অভিজ্ঞতা আছে।","朝ご飯を食べないことがあります。","কখনো কখনো সকালের খাবার খাই না।"],
+["～たことがある","আগে কোনো কাজ করার অভিজ্ঞতা আছে।","富士山に登ったことがあります。","ফুজি পাহাড়ে ওঠার অভিজ্ঞতা আছে।"],
+["～ために","কোনো উদ্দেশ্যে।","日本で働くために、日本語を勉強しています。","জাপানে কাজ করার জন্য জাপানি শিখছি।"],
+["～ようになる","ধীরে ধীরে কোনো কিছু করতে পারা / অভ্যাস হওয়া।","日本語の新聞が読めるようになりました。","জাপানি সংবাদপত্র পড়তে পারি এমন হয়েছে।"],
+["～てみる","করে দেখা / চেষ্টা করা।","この料理を食べてみます。","এই খাবারটি খেয়ে দেখব।"],
+["～やすい / ～にくい","কোনো কাজ সহজ / কঠিন হওয়া।","この本は読みやすいです。","এই বইটি পড়তে সহজ।"],
+["～はずです","যুক্তি অনুযায়ী হওয়ার কথা / নিশ্চয়ই।","もう駅に着いたはずです。","এতক্ষণে স্টেশনে পৌঁছে যাওয়ার কথা।"]
+];
+var N4K=[
+["会","かい / あ","সভা / দেখা","会議（かいぎ）"],["同","どう / おな","একই","同じ（おなじ）"],["事","じ / こと","বিষয় / ঘটনা","仕事（しごと）"],["自","じ / みずか","নিজে","自分（じぶん）"],["社","しゃ","কোম্পানি / মন্দির","会社（かいしゃ）"],["発","はつ","প্রস্থান / প্রকাশ","出発（しゅっぱつ）"],["者","しゃ / もの","ব্যক্তি","医者（いしゃ）"],["地","ち / じ","ভূমি","地下（ちか）"],["業","ぎょう","কাজ / ব্যবসা","授業（じゅぎょう）"],["方","ほう / かた","দিক / ব্যক্তি","方法（ほうほう）"],["新","しん / あたら","নতুন","新聞（しんぶん）"],["場","じょう / ば","স্থান","場所（ばしょ）"],["員","いん","সদস্য / কর্মী","会社員（かいしゃいん）"],["立","りつ / た","দাঁড়ানো","立つ（たつ）"],["開","かい / あ","খোলা","開ける（あける）"],["手","しゅ / て","হাত","手伝う（てつだう）"],["力","りょく / ちから","শক্তি","力（ちから）"],["問","もん / と","প্রশ্ন","問題（もんだい）"],["代","だい / か","প্রজন্ম / বদলে","時代（じだい）"],["明","めい / あか","উজ্জ্বল","明るい（あかるい）"],["不","ふ","না / অ-","不便（ふべん）"],["世","せ / よ","পৃথিবী / যুগ","世界（せかい）"],["度","ど / たび","বার / মাত্রা","今度（こんど）"],["使","し / つか","ব্যবহার","使う（つかう）"],["考","こう / かんが","ভাবা","考える（かんがえる）"]
+];
+var N4R=[
+{t:"図書館で",b:"লাইব্রেরিতে",r:"Toshokan de",s:[["昨日、学校の図書館へ行きました。","Kinou, gakkou no toshokan e ikimashita.","গতকাল স্কুলের লাইব্রেরিতে গিয়েছিলাম।"],["レポートを書くために、本を三冊借りました。","Repooto o kaku tame ni, hon o sansatsu karimashita.","রিপোর্ট লেখার জন্য তিনটি বই ধার নিয়েছি।"],["この図書館は静かで、勉強しやすいです。","Kono toshokan wa shizuka de, benkyou shiyasui desu.","এই লাইব্রেরি শান্ত, তাই পড়াশোনা করা সহজ।"],["来週までに返さなければなりません。","Raishuu made ni kaesanakereba narimasen.","আগামী সপ্তাহের মধ্যে ফেরত দিতে হবে।"]],v:[["図書館","としょかん","লাইব্রেরি"],["借りる","かりる","ধার নেওয়া"],["返す","かえす","ফেরত দেওয়া"]],g:[["～ために","উদ্দেশ্য বোঝায়"],["～やすい","কাজটি সহজ বোঝায়"],["～なければならない","অবশ্যই করতে হবে"]],q:[["何のために本を借りましたか。","কী উদ্দেশ্যে বই ধার নিয়েছে?","レポートを書くためです。"],["いつまでに返しますか。","কখনের মধ্যে ফেরত দেবে?","来週までです。"]]},
+{t:"週末の予定",b:"সপ্তাহান্তের পরিকল্পনা",r:"Shuumatsu no Yotei",s:[["週末、友達と山へ行く予定です。","Shuumatsu, tomodachi to yama e iku yotei desu.","সপ্তাহান্তে বন্ধুর সঙ্গে পাহাড়ে যাওয়ার পরিকল্পনা আছে।"],["天気予報によると、土曜日は晴れるそうです。","Tenki yohou ni yoru to, doyoubi wa hareru sou desu.","আবহাওয়ার পূর্বাভাস অনুযায়ী শনিবার রোদ হবে বলে শুনেছি।"],["朝早く出発すれば、昼ごろ着くはずです。","Asa hayaku shuppatsu sureba, hiru goro tsuku hazu desu.","সকালে তাড়াতাড়ি রওনা হলে দুপুরের দিকে পৌঁছানোর কথা।"],["雨が降ったら、家で映画を見ます。","Ame ga futtara, ie de eiga o mimasu.","বৃষ্টি হলে বাড়িতে সিনেমা দেখব।"]],v:[["週末","しゅうまつ","সপ্তাহান্ত"],["予定","よてい","পরিকল্পনা"],["天気予報","てんきよほう","আবহাওয়ার পূর্বাভাস"],["晴れる","はれる","আকাশ পরিষ্কার হওয়া"]],g:[["～そうです","শোনা তথ্য"],["～ば","শর্ত"],["～たら","যদি / যখন"],["～はず","হওয়ার কথা"]],q:[["土曜日の天気はどうですか。","শনিবারের আবহাওয়া কেমন?","晴れるそうです。"],["雨が降ったら何をしますか。","বৃষ্টি হলে কী করবে?","家で映画を見ます。"]]},
+{t:"忘れ物",b:"ফেলে আসা জিনিস",r:"Wasuremono",s:[["電車にかばんを忘れてしまいました。","Densha ni kaban o wasurete shimaimashita.","ট্রেনে ব্যাগটি ফেলে এসেছি।"],["駅に着いてから、すぐ気がつきました。","Eki ni tsuite kara, sugu ki ga tsukimashita.","স্টেশনে পৌঁছানোর পরই খেয়াল হলো।"],["駅員に相談すると、かばんが見つかったそうです。","Ekiin ni soudan suru to, kaban ga mitsukatta sou desu.","স্টেশন কর্মীর সঙ্গে কথা বললে শুনলাম ব্যাগটি পাওয়া গেছে।"],["明日の朝、駅へ取りに行くつもりです。","Ashita no asa, eki e tori ni iku tsumori desu.","আগামীকাল সকালে স্টেশনে নিতে যাওয়ার ইচ্ছা আছে।"]],v:[["忘れ物","わすれもの","ফেলে আসা জিনিস"],["駅員","えきいん","স্টেশন কর্মী"],["気がつく","きがつく","খেয়াল করা"],["取りに行く","とりにいく","নিতে যাওয়া"]],g:[["～てしまう","অনিচ্ছাকৃত ঘটনা"],["～てから","এরপর"],["～そうです","শোনা তথ্য"],["～つもり","ইচ্ছা / পরিকল্পনা"]],q:[["何を忘れましたか。","কী ফেলে এসেছিল?","かばんです。"],["いつ取りに行きますか。","কখন নিতে যাবে?","明日の朝です。"]]}
+];
+var N4QUIZ=[
+["「安心」の意味は？",["দুশ্চিন্তা","নিরাপত্তা / স্বস্তি","অসুবিধা","পরিকল্পনা"],1],
+["「会議」は何ですか。",["সভা","ছুটি","ভ্রমণ","রান্না"],0],
+["雨が降り（　）です。",["そう","ながら","ため","ても"],0],
+["宿題をしなければ（　）。",["いいです","なりません","あります","できます"],1],
+["「復習」の意味は？",["প্রস্তুতি","পুনরাবৃত্তি","যোগাযোগ","পরামর্শ"],1],
+["音楽を聞き（　）勉強します。",["ても","ながら","なら","そう"],1],
+["時間が（　）、手伝います。",["あれば","あって","あるそう","あったらない"],0],
+["富士山に登ったことが（　）。",["います","あります","します","なります"],1],
+["「必要」の意味は？",["প্রয়োজনীয়","বিশেষ","নিরাপদ","সম্প্রতি"],0],
+["日本で働く（　）日本語を勉強しています。",["ように","ために","そうに","ながら"],1]
+];
+
+/* Expanded N4 curriculum pack. JLPT does not publish a single fixed vocabulary/kanji syllabus;
+   this is a curated study list, not an official exhaustive list. */
+N4V.push.apply(N4V,[ 
+["思う","おもう","মনে করা / ভাবা"],["場合","ばあい","ক্ষেত্র / পরিস্থিতি"],["関係","かんけい","সম্পর্ক"],["社会","しゃかい","সমাজ"],["彼","かれ","সে (পুরুষ)"],["彼女","かのじょ","সে (নারী) / প্রেমিকা"],["僕","ぼく","আমি (পুরুষের অনানুষ্ঠানিক)"],["経済","けいざい","অর্থনীতি"],["生活","せいかつ","জীবনযাপন"],["時代","じだい","যুগ / সময়কাল"],
+["心","こころ","মন / হৃদয়"],["教育","きょういく","শিক্ষা"],["女性","じょせい","নারী"],["利用","りよう","ব্যবহার"],["技術","ぎじゅつ","প্রযুক্তি / দক্ষতা"],["特に","とくに","বিশেষ করে"],["市","し","শহর / পৌরসভা"],["日記","にっき","ডায়েরি"],["最初","さいしょ","শুরু / প্রথম"],["形","かたち","আকার / আকৃতি"],
+["ほとんど","ほとんど","প্রায় সব / অধিকাংশ"],["まず","まず","প্রথমে"],["場所","ばしょ","স্থান"],["米","こめ","চাল"],["国際","こくさい","আন্তর্জাতিক"],["政治","せいじ","রাজনীতি"],["別","べつ","আলাদা"],["自由","じゆう","স্বাধীনতা"],["歴史","れきし","ইতিহাস"],["気持ち","きもち","অনুভূতি"],
+["以外","いがい","ছাড়া / ব্যতীত"],["確か","たしか","নিশ্চিত / যতদূর মনে পড়ে"],["例えば","たとえば","উদাহরণস্বরূপ"],["簡単","かんたん","সহজ"],["以下","いか","এর কম / নিচে"],["専門","せんもん","বিশেষজ্ঞ ক্ষেত্র"],["普通","ふつう","সাধারণ"],["科学","かがく","বিজ্ঞান"],["法律","ほうりつ","আইন"],["試合","しあい","খেলা / প্রতিযোগিতা"],
+["昔","むかし","আগে / অতীতে"],["夢","ゆめ","স্বপ্ন"],["最も","もっとも","সবচেয়ে"],["運動","うんどう","ব্যায়াম"],["試験","しけん","পরীক্ষা"],["原因","げんいん","কারণ"],["反対","はんたい","বিরোধিতা / বিপরীত"],["番組","ばんぐみ","টিভি অনুষ্ঠান"],["今度","こんど","এবার / পরেরবার"],["社長","しゃちょう","কোম্পানির প্রধান"],
+["親","おや","বাবা-মা / অভিভাবক"],["機会","きかい","সুযোগ"],["興味","きょうみ","আগ্রহ"],["注意","ちゅうい","সতর্কতা"],["将来","しょうらい","ভবিষ্যৎ"],["娘","むすめ","মেয়ে / কন্যা"],["大事","だいじ","গুরুত্বপূর্ণ"],["残念","ざんねん","দুঃখজনক"],["市民","しみん","নাগরিক"],["危険","きけん","বিপদ / ঝুঁকি"],
+["必ず","かならず","অবশ্যই"],["事故","じこ","দুর্ঘটনা"],["途中","とちゅう","পথে / মাঝপথে"],["倍","ばい","দ্বিগুণ"],["終わり","おわり","শেষ"],["警察","けいさつ","পুলিশ"],["戻る","もどる","ফিরে আসা"],["会場","かいじょう","অনুষ্ঠানস্থল"],["小説","しょうせつ","উপন্যাস"],["受ける","うける","গ্রহণ করা / পরীক্ষা দেওয়া"],
+["食事","しょくじ","খাবার / আহার"],["失敗","しっぱい","ব্যর্থতা / ভুল"],["島","しま","দ্বীপ"],["息子","むすこ","ছেলে / পুত্র"],["妻","つま","স্ত্রী"],["客","きゃく","অতিথি / ক্রেতা"],["競争","きょうそう","প্রতিযোগিতা"],["席","せき","আসন"],["事務所","じむしょ","অফিস"],["正しい","ただしい","সঠিক"],
+["皆","みな","সবাই"],["壁","かべ","দেয়াল"],["人口","じんこう","জনসংখ্যা"],["工場","こうじょう","কারখানা"],["一度","いちど","একবার"],["案内","あんない","পথ দেখানো / তথ্য"],["素晴らしい","すばらしい","চমৎকার"],["周り","まわり","চারপাশ"],["交通","こうつう","যাতায়াত / ট্রাফিক"],["森","もり","বন"],
+["会話","かいわ","কথোপকথন"],["卒業","そつぎょう","স্নাতক / পড়াশোনা শেষ"],["久しぶり","ひさしぶり","অনেক দিন পর"],["美しい","うつくしい","সুন্দর"],["輸入","ゆにゅう","আমদানি"],["星","ほし","তারা"],["値段","ねだん","দাম"],["大体","だいたい","মোটামুটি / প্রায়"],["厳しい","きびしい","কঠোর"],["空気","くうき","বাতাস"],
+["翻訳","ほんやく","অনুবাদ"],["嬉しい","うれしい","আনন্দিত"],["予約","よやく","আগাম বুকিং"],["地震","じしん","ভূমিকম্প"],["生きる","いきる","বেঁচে থাকা"],["出席","しゅっせき","উপস্থিতি"],["始める","はじめる","শুরু করা"],["深い","ふかい","গভীর"],["複雑","ふくざつ","জটিল"],["空港","くうこう","বিমানবন্দর"],
+["石","いし","পাথর"],["趣味","しゅみ","শখ"],["季節","きせつ","ঋতু"],["両方","りょうほう","দুই দিক / উভয়"],["代わり","かわり","বদলে / বিকল্প"],["首","くび","ঘাড়"],["血","ち","রক্ত"],["挨拶","あいさつ","শুভেচ্ছা"],["熱","ねつ","জ্বর / তাপ"],["進む","すすむ","এগিয়ে যাওয়া"],
+["近所","きんじょ","আশপাশের এলাকা"],["返事","へんじ","জবাব"],["漫画","まんが","কমিকস"],["貿易","ぼうえき","বাণিজ্য"],["残る","のこる","বাকি থাকা"],["向かう","むかう","দিকে যাওয়া"],["先輩","せんぱい","সিনিয়র"],["適当","てきとう","উপযুক্ত / যথাযথ"],["怖い","こわい","ভয়ংকর"],["腕","うで","বাহু / দক্ষতা"],
+["遠く","とおく","দূরে"],["講義","こうぎ","বক্তৃতা / ক্লাস"],["指","ゆび","আঙুল"],["規則","きそく","নিয়ম"],["習慣","しゅうかん","অভ্যাস"],["都合","つごう","সুবিধা / পরিস্থিতি"],["嘘","うそ","মিথ্যা"],["伝える","つたえる","জানানো / পৌঁছে দেওয়া"],["割合","わりあい","অনুপাত / হার"],["動く","うごく","নড়া / চলা"],
+["入学","にゅうがく","ভর্তি হওয়া"],["道具","どうぐ","সরঞ্জাম"],["入院","にゅういん","হাসপাতালে ভর্তি"],["送る","おくる","পাঠানো"],["数学","すうがく","গণিত"],["驚く","おどろく","অবাক হওয়া"],["具合","ぐあい","শারীরিক অবস্থা"],["増える","ふえる","বৃদ্ধি পাওয়া"],["神社","じんじゃ","শিন্তো মন্দির"],["美術館","びじゅつかん","শিল্প জাদুঘর"],
+["上がる","あがる","ওঠা / বৃদ্ধি পাওয়া"],["一生懸命","いっしょうけんめい","প্রাণপণ চেষ্টা"],["近づく","ちかづく","কাছে আসা"],["片付ける","かたづける","গুছিয়ে রাখা"],["間違い","まちがい","ভুল"],["見つかる","みつかる","খুঁজে পাওয়া যাওয়া"],["向こう","むこう","ওপাশ"],["申し込む","もうしこむ","আবেদন করা"],["役に立つ","やくにたつ","কাজে লাগা"],["用事","ようじ","কাজ / জরুরি বিষয়"],
+["連休","れんきゅう","টানা ছুটি"],["別れる","わかれる","আলাদা হওয়া"],["渡す","わたす","হস্তান্তর করা"],["笑う","わらう","হাসা"],["急に","きゅうに","হঠাৎ"],["かなり","かなり","বেশ / যথেষ্ট"],["きっと","きっと","নিশ্চয়ই"],["しっかり","しっかり","ভালোভাবে / দৃঢ়ভাবে"],["そろそろ","そろそろ","শিগগিরই"],["たまに","たまに","মাঝে মাঝে"]
+]);
+N4G.push.apply(N4G,[
+["～し～し","একাধিক কারণ বা বৈশিষ্ট্য একসঙ্গে বলা।","この店は安いし、おいしいし、よく来ます。","দোকানটি সস্তা এবং সুস্বাদু, তাই প্রায়ই আসি।"],
+["～んです / ～のです","কারণ বা ব্যাখ্যা জোর দিয়ে বোঝানো।","どうして遅れたんですか。","কেন দেরি করেছ?"],
+["～ので","কারণ / যেহেতু; から-এর তুলনায় নরম।","雨が降っているので、出かけません。","বৃষ্টি হচ্ছে বলে বাইরে যাব না।"],
+["～てあげる","অন্য কারও জন্য কাজ করে দেওয়া।","妹に日本語を教えてあげました。","ছোট বোনকে জাপানি শিখিয়ে দিয়েছি।"],
+["～てくれる","কেউ আমার/আমাদের জন্য কাজ করে দেওয়া।","友達が駅まで送ってくれました。","বন্ধু আমাকে স্টেশন পর্যন্ত পৌঁছে দিয়েছে।"],
+["～てもらう","কারও কাছ থেকে কাজ করিয়ে নেওয়া / সাহায্য পাওয়া।","先生に作文を直してもらいました。","শিক্ষককে দিয়ে রচনা ঠিক করিয়েছি।"],
+["～ていただく","সম্মানসূচকভাবে কারও কাছ থেকে কাজ করিয়ে নেওয়া।","先生に説明していただきました。","শিক্ষকের কাছ থেকে ব্যাখ্যা পেয়েছি।"],
+["～てくださる","সম্মানসূচকভাবে কেউ আমার জন্য করেন।","先生が教えてくださいました。","শিক্ষক আমাকে শিখিয়ে দিয়েছেন।"],
+["～てほしい","কেউ যেন কিছু করে—এমন ইচ্ছা।","もう少しゆっくり話してほしいです。","আরেকটু ধীরে কথা বললে ভালো হয়।"],
+["～ないで","কিছু না করে / না করেই।","朝ご飯を食べないで学校へ行きました。","সকালের খাবার না খেয়েই স্কুলে গিয়েছি।"],
+["～ないほうがいい","না করাই ভালো—পরামর্শ।","夜遅く寝ないほうがいいです。","রাতে দেরি করে না ঘুমানো ভালো।"],
+["～ことにする","নিজে সিদ্ধান্ত নেওয়া।","毎日漢字を十個覚えることにしました。","প্রতিদিন দশটি কানজি মুখস্থ করার সিদ্ধান্ত নিয়েছি।"],
+["～ことになる","বাইরের সিদ্ধান্ত / পরিস্থিতিতে নির্ধারিত হওয়া।","来月大阪へ行くことになりました。","আগামী মাসে ওসাকা যাওয়ার সিদ্ধান্ত হয়েছে।"],
+["～ようにする","চেষ্টা বা অভ্যাস হিসেবে করা।","毎日日本語を聞くようにしています。","প্রতিদিন জাপানি শোনার অভ্যাস করছি।"],
+["～ように言う","কাউকে কিছু করতে বলা / নির্দেশ দেওয়া।","先生は早く来るように言いました。","শিক্ষক তাড়াতাড়ি আসতে বলেছেন।"],
+["～かどうか","কিনা / whether।","明日雨が降るかどうか分かりません。","আগামীকাল বৃষ্টি হবে কি না জানি না।"],
+["～かもしれない","হতে পারে / সম্ভবত।","午後、雨が降るかもしれません。","বিকেলে বৃষ্টি হতে পারে।"],
+["～はずがない","হওয়ার কথা নয় / অসম্ভব।","彼がそんなことを言うはずがありません。","তার এমন কথা বলার কথা নয়।"],
+["～ところ","ঠিক এখন কোনো কাজের পর্যায়।","今から出かけるところです。","এখনই বের হতে যাচ্ছি।"],
+["～たばかり","এইমাত্র কোনো কাজ শেষ হয়েছে।","昼ご飯を食べたばかりです。","এইমাত্র দুপুরের খাবার খেয়েছি।"],
+["～続ける","কাজ চালিয়ে যাওয়া।","三年間日本語を勉強し続けています。","তিন বছর ধরে জাপানি পড়া চালিয়ে যাচ্ছি।"],
+["～始める","কাজ শুরু করা।","雨が降り始めました。","বৃষ্টি শুরু হয়েছে।"],
+["～終わる","কাজ শেষ করা।","レポートを書き終わりました。","রিপোর্ট লেখা শেষ করেছি।"],
+["～出す","হঠাৎ কাজ শুরু হওয়া।","子どもが急に泣き出しました。","শিশুটি হঠাৎ কাঁদতে শুরু করল।"],
+["～てくる","আগে থেকে এখন পর্যন্ত পরিবর্তন / এসে করা।","日本語が少し分かってきました。","জাপানি একটু একটু বুঝতে শুরু করেছি।"],
+["～ていく","এখন থেকে ভবিষ্যতে পরিবর্তন / করে যাওয়া।","これからも勉強していきます。","এখন থেকে পড়াশোনা চালিয়ে যাব।"],
+["～ようと思う","কিছু করার ইচ্ছা / পরিকল্পনা।","週末に映画を見ようと思います。","সপ্তাহান্তে সিনেমা দেখার কথা ভাবছি।"],
+["～予定だ","পরিকল্পনা / নির্ধারিত সূচি।","来週、試験を受ける予定です。","আগামী সপ্তাহে পরীক্ষা দেওয়ার পরিকল্পনা আছে।"],
+["～つもりだ","ব্যক্তিগত ইচ্ছা / সংকল্প।","今年、日本へ行くつもりです。","এ বছর জাপানে যাওয়ার ইচ্ছা আছে।"],
+["～なら","প্রসঙ্গ ধরে পরামর্শ বা শর্ত।","京都へ行くなら、春がいいです。","কিয়োতো গেলে বসন্তকাল ভালো।"]
+]);
+N4K.push.apply(N4K,[
+["目","もく / め","চোখ / ক্রম","目（め）"],["海","かい / うみ","সমুদ্র","海（うみ）"],["駅","えき","স্টেশন","駅前（えきまえ）"],["医","い","চিকিৎসা","医者（いしゃ）"],["住","じゅう / す","বসবাস","住む（すむ）"],["店","てん / みせ","দোকান","店員（てんいん）"],["春","しゅん / はる","বসন্ত","春休み（はるやすみ）"],["牛","ぎゅう / うし","গরু","牛肉（ぎゅうにく）"],["言","げん / い","বলা / কথা","言う（いう）"],["売","ばい / う","বিক্রি","売る（うる）"],
+["買","ばい / か","কেনা","買い物（かいもの）"],["足","そく / あし","পা / যথেষ্ট","足（あし）"],["走","そう / はし","দৌড়ানো","走る（はしる）"],["起","き / お","উঠা","起きる（おきる）"],["着","ちゃく / き","পরা / পৌঁছানো","着る（きる）"],["病","びょう / やまい","অসুস্থতা","病院（びょういん）"],["院","いん","প্রতিষ্ঠান","病院（びょういん）"],["薬","やく / くすり","ওষুধ","薬（くすり）"],["体","たい / からだ","শরীর","体（からだ）"],["頭","とう / あたま","মাথা","頭（あたま）"],
+["顔","がん / かお","মুখ","顔（かお）"],["声","せい / こえ","কণ্ঠস্বর","声（こえ）"],["音","おん / おと","শব্দ","音楽（おんがく）"],["楽","がく / たの","আনন্দ / সঙ্গীত","音楽（おんがく）"],["歌","か / うた","গান","歌う（うたう）"],["色","しょく / いろ","রং","色（いろ）"],["黒","こく / くろ","কালো","黒い（くろい）"],["赤","せき / あか","লাল","赤い（あかい）"],["青","せい / あお","নীল","青い（あおい）"],["白","はく / しろ","সাদা","白い（しろい）"],
+["広","こう / ひろ","প্রশস্ত","広い（ひろい）"],["近","きん / ちか","কাছাকাছি","近い（ちかい）"],["遠","えん / とお","দূর","遠い（とおい）"],["強","きょう / つよ","শক্তিশালী","強い（つよい）"],["弱","じゃく / よわ","দুর্বল","弱い（よわい）"],["重","じゅう / おも","ভারী","重い（おもい）"],["軽","けい / かる","হালকা","軽い（かるい）"],["短","たん / みじか","ছোট / সংক্ষিপ্ত","短い（みじかい）"],["低","てい / ひく","নিচু","低い（ひくい）"],["暗","あん / くら","অন্ধকার","暗い（くらい）"],
+["世","せ / よ","পৃথিবী / যুগ","世界（せかい）"],["界","かい","জগৎ / সীমা","世界（せかい）"],["民","みん / たみ","জনগণ","市民（しみん）"],["区","く","এলাকা / ওয়ার্ড","区役所（くやくしょ）"],["町","ちょう / まち","শহর / পাড়া","町（まち）"],["村","そん / むら","গ্রাম","村（むら）"],["京","きょう / けい","রাজধানী","東京（とうきょう）"],["都","と / みやこ","মহানগর / রাজধানী","東京都（とうきょうと）"],["県","けん","প্রিফেকচার","県（けん）"],["島","とう / しま","দ্বীপ","島（しま）"],
+["鳥","ちょう / とり","পাখি","鳥（とり）"],["魚","ぎょ / さかな","মাছ","魚（さかな）"],["犬","けん / いぬ","কুকুর","犬（いぬ）"],["馬","ば / うま","ঘোড়া","馬（うま）"],["花","か / はな","ফুল","花（はな）"],["草","そう / くさ","ঘাস","草（くさ）"],["林","りん / はやし","বন / ঝোপ","林（はやし）"],["森","しん / もり","বন","森（もり）"],["風","ふう / かぜ","বাতাস","風（かぜ）"],["雪","せつ / ゆき","তুষার","雪（ゆき）"],
+["雲","うん / くも","মেঘ","雲（くも）"],["池","ち / いけ","পুকুর","池（いけ）"],["台","だい","মঞ্চ / কাউন্টার","台所（だいどころ）"],["室","しつ / むろ","কক্ষ","教室（きょうしつ）"],["家","か / いえ","বাড়ি","家（いえ）"],["門","もん / かど","দরজা / ফটক","門（もん）"],["戸","こ / と","দরজা","戸（と）"],["窓","そう / まど","জানালা","窓（まど）"],["道","どう / みち","রাস্তা / পথ","道路（どうろ）"],["通","つう / とお","চলাচল / যাতায়াত","通る（とおる）"],
+["電","でん","বিদ্যুৎ","電車（でんしゃ）"],["車","しゃ / くるま","গাড়ি","車（くるま）"],["船","せん / ふね","জাহাজ","船（ふね）"],["旅","りょ / たび","ভ্রমণ","旅行（りょこう）"],["駅","えき","স্টেশন","駅（えき）"],["店","てん / みせ","দোকান","店（みせ）"],["品","ひん / しな","পণ্য / জিনিস","品物（しなもの）"],["物","ぶつ / もの","বস্তু","食べ物（たべもの）"],["服","ふく","পোশাক","服（ふく）"],["紙","し / かみ","কাগজ","紙（かみ）"],
+["写","しゃ / うつ","নকল / ছবি তোলা","写真（しゃしん）"],["真","しん / ま","সত্য / আসল","写真（しゃしん）"],["画","が / かく","ছবি / চিত্র","映画（えいが）"],["映","えい / うつ","প্রতিফলন / প্রদর্শন","映画（えいが）"],["音","おん / おと","শব্দ","音（おと）"],["楽","がく / たの","আনন্দ / সঙ্গীত","音楽（おんがく）"],["料","りょう","ফি / উপকরণ","料理（りょうり）"],["理","り","যুক্তি / কারণ","料理（りょうり）"],["味","み / あじ","স্বাদ","味（あじ）"],["飯","はん / めし","ভাত / খাবার","ご飯（ごはん）"],
+["肉","にく","মাংস","肉（にく）"],["茶","ちゃ","চা","お茶（おちゃ）"],["酒","しゅ / さけ","মদ","お酒（おさけ）"],["野","や / の","মাঠ / বন্য","野菜（やさい）"],["菜","さい / な","সবজি","野菜（やさい）"],["薬","やく / くすり","ওষুধ","薬（くすり）"],["病","びょう / やまい","রোগ","病気（びょうき）"],["院","いん","প্রতিষ্ঠান","病院（びょういん）"],["者","しゃ / もの","ব্যক্তি","医者（いしゃ）"],["医","い","চিকিৎসা","医者（いしゃ）"],
+["親","しん / おや","অভিভাবক","親（おや）"],["兄","けい / あに","বড় ভাই","兄（あに）"],["弟","てい / おとうと","ছোট ভাই","弟（おとうと）"],["姉","し / あね","বড় বোন","姉（あね）"],["妹","まい / いもうと","ছোট বোন","妹（いもうと）"],["族","ぞく","পরিবার / গোষ্ঠী","家族（かぞく）"],["友","ゆう / とも","বন্ধু","友達（ともだち）"],["会","かい / あ","সভা / দেখা","会う（あう）"],["社","しゃ","কোম্পানি","会社（かいしゃ）"],["仕","し","কাজ / সেবা","仕事（しごと）"],
+["事","じ / こと","বিষয় / ঘটনা","仕事（しごと）"],["働","どう / はたら","কাজ করা","働く（はたらく）"],["勉","べん","পরিশ্রম","勉強（べんきょう）"],["強","きょう / つよ","শক্তিশালী","強い（つよい）"],["教","きょう / おし","শেখানো","教える（おしえる）"],["習","しゅう / なら","শেখা","習う（ならう）"],["試","し / こころ","পরীক্ষা করা","試験（しけん）"],["験","けん","পরীক্ষা / অভিজ্ঞতা","経験（けいけん）"],["問","もん / と","প্রশ্ন","問題（もんだい）"],["題","だい","বিষয় / প্রশ্ন","問題（もんだい）"]
+]);
+N4R.push.apply(N4R,[
+{t:"病院の予約",b:"হাসপাতালের অ্যাপয়েন্টমেন্ট",r:"Byouin no yoyaku",s:[["昨日から頭が痛いので、病院へ行くことにしました。","Kinou kara atama ga itai node, byouin e iku koto ni shimashita.","গতকাল থেকে মাথা ব্যথা করছে, তাই হাসপাতালে যাওয়ার সিদ্ধান্ত নিয়েছি।"],["電話で予約したほうがいいと友達が言いました。","Denwa de yoyaku shita hou ga ii to tomodachi ga iimashita.","বন্ধু বলেছে ফোন করে অ্যাপয়েন্টমেন্ট নেওয়া ভালো।"],["受付で名前と住所を書いてください。","Uketsuke de namae to juusho o kaite kudasai.","রিসেপশনে নাম ও ঠিকানা লিখুন।"],["薬をもらって、三日間休むつもりです。","Kusuri o moratte, mikkan yasumu tsumori desu.","ওষুধ নিয়ে তিন দিন বিশ্রাম করার ইচ্ছা আছে।"]],v:[],g:[],q:[["どうして病院へ行きますか。","কেন হাসপাতালে যাচ্ছে?","頭が痛いからです。"],["受付で何を書きますか。","রিসেপশনে কী লিখবে?","名前と住所です。"]]},
+{t:"アルバイトの面接",b:"খণ্ডকালীন চাকরির সাক্ষাৎকার",r:"Arubaito no mensetsu",s:[["来週、レストランでアルバイトの面接を受けます。","Raishuu, resutoran de arubaito no mensetsu o ukemasu.","আগামী সপ্তাহে রেস্টুরেন্টে খণ্ডকালীন চাকরির সাক্ষাৎকার দেব।"],["人と話すことが好きなので、この仕事を選びました。","Hito to hanasu koto ga suki na node, kono shigoto o erabimashita.","মানুষের সঙ্গে কথা বলতে ভালো লাগে বলে এই কাজটি বেছে নিয়েছি।"],["面接の前に、会社について調べておきます。","Mensetsu no mae ni, kaisha ni tsuite shirabete okimasu.","সাক্ষাৎকারের আগে কোম্পানি সম্পর্কে খোঁজ নিয়ে রাখব।"],["遅れないように、早く家を出るつもりです。","Okurenai you ni, hayaku ie o deru tsumori desu.","দেরি না করতে তাড়াতাড়ি বাসা থেকে বের হব।"]],v:[],g:[],q:[["どうしてこの仕事を選びましたか。","কেন এই কাজ বেছে নিয়েছে?","人と話すことが好きだからです。"],["面接の前に何をしますか。","সাক্ষাৎকারের আগে কী করবে?","会社について調べます。"]]},
+{t:"日本の季節",b:"জাপানের ঋতু",r:"Nihon no kisetsu",s:[["日本には春、夏、秋、冬の四つの季節があります。","Nihon ni wa haru, natsu, aki, fuyu no yottsu no kisetsu ga arimasu.","জাপানে বসন্ত, গ্রীষ্ম, শরৎ ও শীত—চারটি ঋতু আছে।"],["春になると、桜が咲き始めます。","Haru ni naru to, sakura ga saki hajimemasu.","বসন্ত এলে চেরি ফুল ফুটতে শুরু করে।"],["夏は暑いですが、海で泳ぐことができます。","Natsu wa atsui desu ga, umi de oyogu koto ga dekimasu.","গ্রীষ্ম গরম হলেও সমুদ্রে সাঁতার কাটা যায়।"],["季節によって、食べ物や景色が変わります。","Kisetsu ni yotte, tabemono ya keshiki ga kawarimasu.","ঋতু অনুযায়ী খাবার ও দৃশ্য বদলে যায়।"]],v:[],g:[],q:[["日本には季節がいくつありますか。","জাপানে কয়টি ঋতু আছে?","四つあります。"],["春になると何が咲きますか。","বসন্তে কী ফোটে?","桜です。"]]},
+{t:"忘れないために",b:"ভুলে না যাওয়ার জন্য",r:"Wasurenai tame ni",s:[["最近、宿題を忘れることが多くなりました。","Saikin, shukudai o wasureru koto ga ooku narimashita.","সম্প্রতি বাড়ির কাজ ভুলে যাওয়ার ঘটনা বেড়েছে।"],["それで、毎晩かばんの中を確認することにしました。","Sorede, maiban kaban no naka o kakunin suru koto ni shimashita.","তাই প্রতি রাতে ব্যাগের ভেতর পরীক্ষা করার সিদ্ধান্ত নিয়েছি।"],["明日の予定をノートに書いておくと安心です。","Ashita no yotei o nooto ni kaite oku to anshin desu.","আগামীকালের পরিকল্পনা নোটবুকে লিখে রাখলে নিশ্চিন্ত থাকা যায়।"],["小さな習慣でも、続ければ役に立つはずです。","Chiisana shuukan demo, tsuzukereba yaku ni tatsu hazu desu.","ছোট অভ্যাস হলেও চালিয়ে গেলে কাজে লাগার কথা।"]],v:[],g:[],q:[["どうしてノートに予定を書きますか。","কেন নোটে পরিকল্পনা লেখে?","忘れないためです。"],["毎晩何を確認しますか。","প্রতি রাতে কী পরীক্ষা করে?","かばんの中です。"]]}
+]);
+
+N4V.push.apply(N4V,[
+["丁寧","ていねい","ভদ্র / যত্নসহকারে"],["台風","たいふう","ঘূর্ণিঝড় / টাইফুন"],["赤ちゃん","あかちゃん","শিশু"],["辞典","じてん","অভিধান"],["邪魔","じゃま","বাধা / বিরক্তি"],["比べる","くらべる","তুলনা করা"],["熱心","ねっしん","আগ্রহী / মনোযোগী"],["珍しい","めずらしい","বিরল / অস্বাভাবিক"],["西洋","せいよう","পশ্চিমা দেশ"],["真面目","まじめ","গম্ভীর / পরিশ্রমী"],
+["中学校","ちゅうがっこう","মাধ্যমিক বিদ্যালয়"],["格好","かっこう","চেহারা / অবস্থা"],["踊り","おどり","নাচ"],["虫","むし","পোকা"],["勝つ","かつ","জেতা"],["背中","せなか","পিঠ"],["毛","け","চুল / লোম"],["払う","はらう","টাকা দেওয়া / ঝাড়া"],["人形","にんぎょう","পুতুল"],["調べる","しらべる","খোঁজ নেওয়া / পরীক্ষা করা"],
+["起こす","おこす","জাগানো / ঘটানো"],["匂い","におい","গন্ধ"],["真ん中","まんなか","মাঝখান"],["お礼","おれい","ধন্যবাদ / কৃতজ্ঞতা"],["寺","てら","বৌদ্ধ মন্দির"],["招待","しょうたい","আমন্ত্রণ"],["今夜","こんや","আজ রাত"],["湖","みずうみ","হ্রদ"],["恥ずかしい","はずかしい","লজ্জিত"],["景色","けしき","প্রাকৃতিক দৃশ্য"],
+["育てる","そだてる","লালন-পালন করা"],["昼間","ひるま","দিনের বেলা"],["海岸","かいがん","সমুদ্রতট"],["役に立つ","やくにたつ","কাজে লাগা"],["集まる","あつまる","জড়ো হওয়া"],["打つ","うつ","আঘাত করা / টাইপ করা"],["文法","ぶんぽう","ব্যাকরণ"],["盛ん","さかん","সক্রিয় / সমৃদ্ধ"],["聞こえる","きこえる","শোনা যায়"],["棚","たな","তাক"],
+["寂しい","さびしい","একাকী / নিঃসঙ্গ"],["湯","ゆ","গরম পানি"],["校長","こうちょう","প্রধান শিক্ষক"],["郊外","こうがい","শহরতলি"],["済む","すむ","শেষ হওয়া / মিটে যাওয়া"],["通る","とおる","পেরিয়ে যাওয়া"],["糸","いと","সুতা"],["枝","えだ","ডাল"],["止める","とめる","থামানো"],["立てる","たてる","খাড়া করা"],
+["決まる","きまる","নির্ধারিত হওয়া"],["世話","せわ","যত্ন / দেখাশোনা"],["坂","さか","ঢালু রাস্তা"],["集める","あつめる","সংগ্রহ করা"],["おもちゃ","おもちゃ","খেলনা"],["正月","しょうがつ","নববর্ষ"],["地理","ちり","ভূগোল"],["水道","すいどう","পানির লাইন"],["大抵","たいてい","সাধারণত"],["この間","このあいだ","সেদিন / সম্প্রতি"],
+["下げる","さげる","নামানো / কমানো"],["捨てる","すてる","ফেলে দেওয়া"],["この頃","このごろ","আজকাল"],["売り場","うりば","বিক্রির জায়গা"],["布団","ふとん","জাপানি বিছানা"],["ごみ","ごみ","আবর্জনা"],["負ける","まける","হেরে যাওয়া"],["遠慮","えんりょ","সংকোচ / বিরত থাকা"],["祖母","そぼ","দাদি / নানি"],["引き出し","ひきだし","ড্রয়ার"],
+["運ぶ","はこぶ","বহন করা"],["逃げる","にげる","পালিয়ে যাওয়া"],["通う","かよう","নিয়মিত যাতায়াত করা"],["畳","たたみ","তাতামি মাদুর"],["お祭り","おまつり","উৎসব"],["喜ぶ","よろこぶ","খুশি হওয়া"],["お陰","おかげ","কারণে / কৃতিত্বে"],["お祝い","おいわい","উদযাপন / অভিনন্দন"],["喉","のど","গলা"],["祈る","いのる","প্রার্থনা করা"],
+["品物","しなもの","পণ্য / জিনিস"],["着物","きもの","কিমোনো"],["祖父","そふ","দাদা / নানা"],["頑張る","がんばる","সর্বোচ্চ চেষ্টা করা"],["味噌","みそ","মিসো"],["泣く","なく","কাঁদা"],["注射","ちゅうしゃ","ইনজেকশন"],["尋ねる","たずねる","জিজ্ঞাসা করা"],["退院","たいいん","হাসপাতাল থেকে ছাড়া পাওয়া"],["隅","すみ","কোণ"],
+["泥棒","どろぼう","চোর"],["贈り物","おくりもの","উপহার"],["指輪","ゆびわ","আংটি"],["旅館","りょかん","জাপানি সরাইখানা"],["怒る","おこる","রাগ করা"],["花見","はなみ","চেরি ফুল দেখা"],["屋上","おくじょう","ছাদ"],["眠る","ねむる","ঘুমানো"],["建てる","たてる","নির্মাণ করা"],["歯医者","はいしゃ","দাঁতের ডাক্তার"],
+["眠い","ねむい","ঘুম ঘুম ভাব"],["暖房","だんぼう","ঘর গরম করার ব্যবস্থা"],["水泳","すいえい","সাঁতার"],["光る","ひかる","জ্বলা / চকচক করা"],["火事","かじ","আগুন লাগা"],["柔らかい","やわらかい","নরম"],["浅い","あさい","অগভীর"],["焼く","やく","সেঁকা / পোড়ানো"],["移る","うつる","স্থানান্তরিত হওয়া"],["昼休み","ひるやすみ","দুপুরের বিরতি"],
+["慣れる","なれる","অভ্যস্ত হওয়া"],["特急","とっきゅう","দ্রুতগামী ট্রেন"],["治る","なおる","সেরে ওঠা"],["留守","るす","বাড়িতে না থাকা"],["髪","かみ","মাথার চুল"],["港","みなと","বন্দর"],["住所","じゅうしょ","ঠিকানা"],["田舎","いなか","গ্রামাঞ্চল"],["発音","はつおん","উচ্চারণ"],["悲しい","かなしい","দুঃখিত"],
+["鏡","かがみ","আয়না"],["過ぎる","すぎる","অতিক্রম করা"],["一杯","いっぱい","এক কাপ / পূর্ণ"],["ガラス","ガラス","কাচ"],["港","みなと","বন্দর"],["課長","かちょう","বিভাগীয় ব্যবস্থাপক"],["赤ん坊","あかんぼう","নবজাতক"],["特急券","とっきゅうけん","এক্সপ্রেস ট্রেনের টিকিট"],["家内","かない","নিজের স্ত্রী (নম্র রূপ)"],["お宅","おたく","অন্যের বাড়ি (সম্মানসূচক)" ]
+]);
+N4K.push.apply(N4K,[
+["交","こう / ま","বিনিময় / মেশা","交通（こうつう）"],["合","ごう / あ","মিল / একত্র","合う（あう）"],["答","とう / こた","উত্তর","答える（こたえる）"],["考","こう / かんが","ভাবা","考える（かんがえる）"],["思","し / おも","ভাবা","思う（おもう）"],["知","ち / し","জানা","知る（しる）"],["意","い","মনোভাব / অর্থ","意味（いみ）"],["味","み / あじ","স্বাদ / অর্থ","意味（いみ）"],["銀","ぎん","রূপা","銀行（ぎんこう）"],["行","こう / い","যাওয়া","銀行（ぎんこう）"],
+["館","かん","ভবন / হল","図書館（としょかん）"],["旅","りょ / たび","ভ্রমণ","旅行（りょこう）"],["運","うん / はこ","বহন / ভাগ্য","運転（うんてん）"],["転","てん / ころ","ঘোরা / স্থানান্তর","運転（うんてん）"],["乗","じょう / の","চড়া","乗る（のる）"],["降","こう / お","নামা","降りる（おりる）"],["閉","へい / し","বন্ধ করা","閉める（しめる）"],["始","し / はじ","শুরু","始める（はじめる）"],["終","しゅう / お","শেষ","終わる（おわる）"],["集","しゅう / あつ","জড়ো করা","集める（あつめる）"],
+["着","ちゃく / き","পরা / পৌঁছানো","着く（つく）"],["送","そう / おく","পাঠানো","送る（おくる）"],["返","へん / かえ","ফেরত","返す（かえす）"],["借","しゃく / か","ধার নেওয়া","借りる（かりる）"],["貸","たい / か","ধার দেওয়া","貸す（かす）"],["使","し / つか","ব্যবহার","使う（つかう）"],["作","さく / つく","তৈরি","作る（つくる）"],["待","たい / ま","অপেক্ষা","待つ（まつ）"],["持","じ / も","ধরা / রাখা","持つ（もつ）"],["歩","ほ / ある","হাঁটা","歩く（あるく）"],
+["泳","えい / およ","সাঁতার","泳ぐ（およぐ）"],["読","どく / よ","পড়া","読む（よむ）"],["書","しょ / か","লেখা","書く（かく）"],["聞","ぶん / き","শোনা","聞く（きく）"],["話","わ / はな","কথা","話す（はなす）"],["開","かい / あ","খোলা","開く（あく）"],["院","いん","প্রতিষ্ঠান","病院（びょういん）"],["所","しょ / ところ","স্থান","住所（じゅうしょ）"],["銀","ぎん","রূপা","銀行（ぎんこう）"],["県","けん","প্রিফেকচার","県（けん）"]
+]);
+
+N4K.push.apply(N4K,[["信","しん / しん","বিশ্বাস","信じる（しんじる）"],["化","か / ば","পরিবর্তন / রূপান্তর","文化（ぶんか）"],["以","い","থেকে / দ্বারা","以上（いじょう）"],["代","だい / か","যুগ / বদলে","時代（じだい）"],["的","てき","সম্পর্কিত / -ধর্মী","目的（もくてき）"],["成","せい / な","হওয়া / গঠন","成長（せいちょう）"]]);
+N4R.push.apply(N4R,[
+{t:"電車が遅れた日",b:"যেদিন ট্রেন দেরি করেছিল",r:"Densha ga okureta hi",s:[["今朝、電車が事故で遅れました。","Kesa, densha ga jiko de okuremashita.","আজ সকালে দুর্ঘটনার কারণে ট্রেন দেরি করেছিল।"],["駅には人がたくさんいて、みんな心配そうでした。","Eki ni wa hito ga takusan ite, minna shinpai sou deshita.","স্টেশনে অনেক মানুষ ছিল এবং সবাইকে চিন্তিত মনে হচ্ছিল।"],["私は会社に電話して、遅れると伝えました。","Watashi wa kaisha ni denwa shite, okureru to tsutaemashita.","আমি অফিসে ফোন করে দেরি হবে বলে জানিয়েছি।"],["いつもより三十分遅く着きました。","Itsumo yori sanjuppun osoku tsukimashita.","স্বাভাবিকের চেয়ে ত্রিশ মিনিট পরে পৌঁছেছি।"]],v:[],g:[],q:[["電車はどうして遅れましたか。","ট্রেন কেন দেরি করেছিল?","事故があったからです。"],["会社に何を伝えましたか。","অফিসে কী জানিয়েছিল?","遅れることです。"]]},
+{t:"買い物の工夫",b:"কেনাকাটার কৌশল",r:"Kaimono no kufuu",s:[["買い物に行く前に、必要な物を紙に書いておきます。","Kaimono ni iku mae ni, hitsuyou na mono o kami ni kaite okimasu.","কেনাকাটায় যাওয়ার আগে প্রয়োজনীয় জিনিস কাগজে লিখে রাখি।"],["店では値段を比べてから、買う物を決めます。","Mise de wa nedan o kurabete kara, kau mono o kimemasu.","দোকানে দাম তুলনা করার পর কী কিনব ঠিক করি।"],["安くても、使わない物は買わないようにしています。","Yasukute mo, tsukawanai mono wa kawanai you ni shite imasu.","সস্তা হলেও ব্যবহার করব না এমন জিনিস না কেনার চেষ্টা করি।"],["この方法はお金を節約するのに役に立ちます。","Kono houhou wa okane o setsuyaku suru no ni yaku ni tachimasu.","এই পদ্ধতি টাকা বাঁচাতে কাজে লাগে।"]],v:[],g:[],q:[["買い物の前に何をしますか。","কেনাকাটার আগে কী করে?","必要な物を紙に書きます。"],["どうして値段を比べますか。","কেন দাম তুলনা করে?","お金を節約するためです。"]]},
+{t:"学校のお祭り",b:"স্কুলের উৎসব",r:"Gakkou no omatsuri",s:[["先週、学校で大きなお祭りがありました。","Senshuu, gakkou de ookina omatsuri ga arimashita.","গত সপ্তাহে স্কুলে বড় একটি উৎসব হয়েছিল।"],["学生たちは食べ物を作ったり、歌を歌ったりしました。","Gakuseitachi wa tabemono o tsukuttari, uta o utattari shimashita.","শিক্ষার্থীরা খাবার তৈরি করেছে, গানও গেয়েছে।"],["私のクラスは日本の文化について発表しました。","Watashi no kurasu wa Nihon no bunka ni tsuite happyou shimashita.","আমার ক্লাস জাপানি সংস্কৃতি সম্পর্কে উপস্থাপনা করেছে।"],["たくさんの人が来てくれて、とてもうれしかったです。","Takusan no hito ga kite kurete, totemo ureshikatta desu.","অনেক মানুষ এসেছিলেন, তাই খুব আনন্দ পেয়েছি।"]],v:[],g:[],q:[["学校で何がありましたか。","স্কুলে কী হয়েছিল?","大きなお祭りです。"],["クラスは何について発表しましたか。","ক্লাস কী বিষয়ে উপস্থাপনা করেছে?","日本の文化です。"]]},
+{t:"新しい町",b:"নতুন শহর",r:"Atarashii machi",s:[["先月、新しい町に引っ越しました。","Sengetsu, atarashii machi ni hikkoshimashita.","গত মাসে নতুন শহরে বাসা বদল করেছি।"],["近所にはスーパーや病院があって、とても便利です。","Kinjo ni wa suupaa ya byouin ga atte, totemo benri desu.","আশপাশে সুপারমার্কেট ও হাসপাতাল আছে, তাই খুব সুবিধা।"],["まだ友達は少ないですが、毎週地域の活動に参加しています。","Mada tomodachi wa sukunai desu ga, maishuu chiiki no katsudou ni sanka shite imasu.","এখনো বন্ধু কম, তবে প্রতি সপ্তাহে এলাকার কাজে অংশ নিই।"],["少しずつこの町に慣れてきました。","Sukoshi zutsu kono machi ni narete kimashita.","ধীরে ধীরে এই শহরে অভ্যস্ত হয়ে উঠছি।"]],v:[],g:[],q:[["いつ引っ越しましたか。","কখন বাসা বদলেছে?","先月です。"],["毎週何をしていますか。","প্রতি সপ্তাহে কী করে?","地域の活動に参加します。"]]}
+]);
+/* Keep one canonical card per headword/character/pattern. */
+N4V=N4V.filter(function(x,i,a){return a.findIndex(function(y){return y[0]===x[0]})===i});
+N4G=N4G.filter(function(x,i,a){return a.findIndex(function(y){return y[0]===x[0]})===i});
+N4K=N4K.filter(function(x,i,a){return a.findIndex(function(y){return y[0]===x[0]})===i});
+/* Generate balanced vocabulary recall questions from curated word bank. */
+N4V.forEach(function(w,i){if(i<100){var pool=[],seen={};N4V.forEach(function(z){if(z!==w&&z[2]!==w[2]&&!seen[z[2]]){seen[z[2]]=1;pool.push(z[2])}});var ds=shuf(pool).slice(0,3);var opts=shuf([w[2]].concat(ds));N4QUIZ.push(["「"+w[0]+"」এর অর্থ কোনটি?",opts,opts.indexOf(w[2])])}});
+N4G.forEach(function(g,i){var pool=N4G.filter(function(x){return x!==g}).map(function(x){return x[0]}),opts=shuf([g[0]].concat(shuf(pool).slice(0,3)));N4QUIZ.push(["এই বাক্যে কোন Grammar Pattern ব্যবহৃত হয়েছে?\n"+g[2],opts,opts.indexOf(g[0])])});
+N4R.forEach(function(r){r.q.forEach(function(q){var pool=[];N4R.forEach(function(z){z.q.forEach(function(a){if(a[2]!==q[2]&&pool.indexOf(a[2])<0)pool.push(a[2])})});var opts=shuf([q[2]].concat(shuf(pool).slice(0,3)));N4QUIZ.push([q[0]+"\n"+q[1],opts,opts.indexOf(q[2])])})});
+
+function n5Complete(){
+ var all=vall(),known=0;all.forEach(function(x){if(S.k2[x.id])known++});
+ var wordPct=all.length?known/all.length:0,read=ST.filter(function(x,i){return !!S.rd[i]}).length,kanji=(D.kj||[]).filter(function(x){return !!S.k2["write:"+x[0]]}).length,kanjiPct=(D.kj||[]).length?kanji/D.kj.length:0;
+ var mockOK=Object.keys(S.mk||{}).some(function(k){return S.mk[k]>=80});
+ return {ok:wordPct>=.8&&read===ST.length&&mockOK&&kanjiPct>=.8,wordPct:wordPct,read:read,kanjiPct:kanjiPct,mockOK:mockOK};
+}
+function n4Stats(){
+ var v=Object.keys(S.n4v||{}).filter(function(k){return S.n4v[k]}).length;
+ var g=Object.keys(S.n4g||{}).filter(function(k){return S.n4g[k]}).length;
+ var k=Object.keys(S.n4k||{}).filter(function(x){return S.n4k[x]}).length;
+ var r=Object.keys(S.n4r||{}).filter(function(x){return S.n4r[x]}).length;
+ var l=S.n4listen||0,m=(S.n4mock&&S.n4mock.best)||0;
+ var pct=Math.round(((v/N4V.length)+(g/N4G.length)+(k/N4K.length)+(r/N4R.length)+(l/100)+(m/100))/6*100);
+ return {v:v,g:g,k:k,r:r,l:l,m:m,pct:pct};
+}
+function n4Hub(){
+ stop();setTab("levels");var gate=n5Complete(),p=n4Stats();
+ out.innerHTML='<button class="back" id="n4Back">← Dashboard</button><section class="welcome"><p class="eyebrow">দ্বিতীয় ধাপ · JLPT N4</p><h1>আরও স্বাভাবিক জাপানি</h1><p>N5-এর ভিত্তি মজবুত করে দৈনন্দিন কথাবার্তা, দীর্ঘ বাক্য ও নতুন ব্যাকরণ শিখবে।</p></section>'+
+ '<div class="pg"><div class="progress-head"><b>N4 শেখার অগ্রগতি</b><strong>'+p.pct+'%</strong></div><div class="trk"><i style="width:'+p.pct+'%"></i></div><p class="hint">শব্দ '+p.v+'/'+N4V.length+' · Grammar '+p.g+'/'+N4G.length+' · Kanji '+p.k+'/'+N4K.length+' · Reading '+p.r+'/'+N4R.length+' · Listening '+p.l+'% · Quiz '+p.m+'%</p></div>'+
+ (!gate.ok?'<div class="gc"><b>🔒 N4 এখনো বন্ধ</b><p>আগে N5-এর ভিত্তি সম্পন্ন করো। N4 খুলতে নিচের শর্তগুলো পূরণ করতে হবে।</p><p>শব্দ: '+Math.round(gate.wordPct*100)+'% / ৮০%</p><div class="trk"><i style="width:'+Math.min(100,gate.wordPct*100/0.8)+'%"></i></div><p>গল্প: '+gate.read+' / '+ST.length+'টি</p><p>কানজি লেখা: '+Math.round(gate.kanjiPct*100)+'% / ৮০%</p><p>Final Mock: '+(gate.mockOK?'৮০% বা বেশি ✓':'৮০% বা বেশি প্রয়োজন')+'</p></div>':'<div class="gc"><b>🔓 N4 আনলক হয়েছে</b><p>এখন N4-এর পাঠ ও অনুশীলন শুরু করতে পারো।</p></div>')+
+ '<div class="cards">'+[['vocab','শব্দভান্ডার',N4V.length+'টি শব্দ'],['grammar','ব্যাকরণ',N4G.length+'টি ব্যাকরণ'],['kanji','কানজি',N4K.length+'টি কানজি'],['reading','রিডিং',N4R.length+'টি পাঠ'],['listening','লিসেনিং','শুনে বুঝি'],['quiz','কুইজ',N4QUIZ.length+'টি প্রশ্ন']].map(function(x){return '<button class="st" data-n4="'+x[0]+'" '+(!gate.ok?'disabled':'')+'><b>'+x[1]+'</b><small>'+x[2]+'</small><span class="taskgo">'+(gate.ok?'শুরু করো →':'N5 শেষ হলে খুলবে')+'</span></button>'}).join("")+'</div>'+
+ '<p class="hint">কনটেন্ট নোট: এটি প্রচলিত JLPT প্রস্তুতি-উৎসভিত্তিক curated পাঠ-প্যাক; JLPT-এর কোনো একক সরকারি Vocabulary/Kanji তালিকা নেই। N3–N1 আপাতত Coming Soon।</p>';
+ $("#n4Back").onclick=dashboard;out.querySelectorAll("[data-n4]").forEach(function(b){b.onclick=function(){n4Module(b.dataset.n4)}});
+}
+function n4Module(type){
+ stop();setTab("levels");
+ var back='<button class="back" id="n4Home">← N4 কোর্স</button>';
+ if(type==="vocab"){
+  out.innerHTML=back+'<h2 class="sec">N4 শব্দভান্ডার</h2><p class="hint">'+N4V.length+'টি শব্দ · উচ্চারণ শুনো, অর্থ পড়ো, তারপর জানা হিসেবে চিহ্নিত করো।</p><input id="n4Search" type="search" placeholder="শব্দ / উচ্চারণ / বাংলা অর্থ খুঁজুন" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:8px 0 14px"><div class="cards" id="n4WordCards">'+N4V.map(function(x,i){var done=!!(S.n4v&&S.n4v[i]);return '<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><p>'+x[2]+'</p><button class="btn g" data-say="'+i+'">🔊 শোনো</button> <button class="btn" data-known="'+i+'">'+(done?'✓ জানা':'জানি')+'</button></div>'}).join("")+'</div>';
+  function bindN4Words(){out.querySelectorAll("[data-say]").forEach(function(b){b.onclick=function(){say(N4V[+b.dataset.say][0])}});out.querySelectorAll("[data-known]").forEach(function(b){b.onclick=function(){S.n4v=S.n4v||{};S.n4v[b.dataset.known]=1;save();n4Module("vocab")}})}
+  bindN4Words();$("#n4Search").oninput=function(){var q=this.value.trim().toLowerCase();var cards=N4V.map(function(x,i){return {x:x,i:i}}).filter(function(o){return !q||o.x.join(" ").toLowerCase().indexOf(q)>=0});$("#n4WordCards").innerHTML=cards.map(function(o){var x=o.x,i=o.i,done=!!(S.n4v&&S.n4v[i]);return '<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><p>'+x[2]+'</p><button class="btn g" data-say="'+i+'">🔊 শোনো</button> <button class="btn" data-known="'+i+'">'+(done?'✓ জানা':'জানি')+'</button></div>'}).join("")||'<p class="hint">কোনো শব্দ পাওয়া যায়নি।</p>';bindN4Words()};
+ }else if(type==="grammar"){
+  out.innerHTML=back+'<h2 class="sec">N4 ব্যাকরণ</h2><p class="hint">প্রতিটি নিয়মের ব্যাখ্যা, উদাহরণ ও বাংলা অর্থ পড়ো।</p>'+N4G.map(function(x,i){return '<div class="gc"><b>'+(i+1)+'. '+x[0]+'</b><p>'+x[1]+'</p><div class="jp">'+x[2]+'</div><p>'+x[3]+'</p><button class="btn g" data-gsay="'+i+'">🔊 উদাহরণ শোনো</button> <button class="btn" data-gdone="'+i+'">'+(S.n4g&&S.n4g[i]?'✓ শিখেছি':'শিখেছি')+'</button></div>'}).join("");
+  out.querySelectorAll("[data-gsay]").forEach(function(b){b.onclick=function(){say(N4G[+b.dataset.gsay][2])}});out.querySelectorAll("[data-gdone]").forEach(function(b){b.onclick=function(){S.n4g=S.n4g||{};S.n4g[b.dataset.gdone]=1;save();n4Module("grammar")}});
+ }else if(type==="kanji"){
+  var kidx=0;
+  function renderK(){var x=N4K[kidx];out.innerHTML=back+'<h2 class="sec">N4 Kanji Writing</h2><div class="gc"><div class="jp" style="font-size:48px">'+x[0]+'</div><b>'+x[2]+'</b><p>Reading: '+x[1]+' · উদাহরণ: '+x[3]+'</p><p class="hint">স্ট্রোকের ক্রমের নম্বরযুক্ত চিত্র (ইন্টারনেট প্রয়োজন)</p><img class="stroke-guide" alt="'+x[0]+' stroke order" src="'+strokeURL(x[0])+'" onerror="this.hidden=true"><small>Stroke data: KanjiVG / Kan-G · CC BY-SA 3.0</small></div><canvas id="n4Pad" width="600" height="360" style="width:100%;touch-action:none;border:1px solid var(--line);border-radius:14px;background:var(--card)"></canvas><div class="row"><button class="btn g" id="n4Clear">মুছো</button><button class="btn" id="n4Done">অনুশীলন করেছি</button></div><div class="row"><button class="btn g" id="n4Prev">← আগের</button><button class="btn g" id="n4Next">পরের →</button></div><p class="hint">'+(kidx+1)+' / '+N4K.length+' · নম্বরযুক্ত স্ট্রোক-চিত্র দেখে অনুশীলন করো; ক্যানভাস স্বয়ংক্রিয়ভাবে লেখা যাচাই করে না।</p>';
+   var c=$("#n4Pad"),ctx=c.getContext("2d"),draw=false;ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#222";
+   c.onpointerdown=function(e){draw=true;c.setPointerCapture(e.pointerId);var r=c.getBoundingClientRect();ctx.beginPath();ctx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height)};
+   c.onpointermove=function(e){if(!draw)return;var r=c.getBoundingClientRect();ctx.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);ctx.stroke()};
+   c.onpointerup=c.onpointercancel=function(){draw=false};
+   $("#n4Clear").onclick=function(){ctx.clearRect(0,0,c.width,c.height)};
+   $("#n4Done").onclick=function(){S.n4k=S.n4k||{};S.n4k[x[0]]=1;save();$("#n4Done").textContent="✓ সংরক্ষিত"};
+   $("#n4Prev").onclick=function(){kidx=(kidx+N4K.length-1)%N4K.length;renderK()};$("#n4Next").onclick=function(){kidx=(kidx+1)%N4K.length;renderK()};
+  }renderK();
+ }else if(type==="reading"){
+  out.innerHTML=back+'<h2 class="sec">N4 Reading</h2>'+N4R.map(function(x,i){return '<div class="gc"><h3>'+x.t+' · '+x.b+'</h3>'+x.s.map(function(s){return '<div class="ph" data-jp="'+encodeURIComponent(s[0])+'"><div class="jp">'+s[0]+'</div><div class="ro">'+s[1]+'</div><div class="bn">'+s[2]+'</div></div>'}).join("")+'<button class="btn g" data-read="'+i+'">🔊 পুরো পাঠ শোনো</button> <button class="btn" data-rdone="'+i+'">'+(S.n4r&&S.n4r[i]?'✓ পড়া শেষ':'পড়া শেষ করেছি')+'</button><p><b>প্রশ্ন অনুশীলন</b></p>'+x.q.map(function(q,qi){return '<div class="gc dr" data-n4answer="'+encodeURIComponent(q[2])+'"><b>'+q[0]+'</b><p class="hint">'+q[1]+'</p><button class="btn g" type="button">উত্তর দেখো</button><p class="answer-hidden" hidden></p></div>'}).join("")+'</div>'}).join("");
+  out.querySelectorAll("[data-read]").forEach(function(b){b.onclick=function(){var x=N4R[+b.dataset.read],i=0;(function play(){if(i<x.s.length)say(x.s[i++][0],play)})()}});out.querySelectorAll("[data-rdone]").forEach(function(b){b.onclick=function(){S.n4r=S.n4r||{};S.n4r[b.dataset.rdone]=1;save();n4Module("reading")}});
+  out.querySelectorAll("[data-jp]").forEach(function(b){b.onclick=function(){say(decodeURIComponent(b.dataset.jp))}});out.querySelectorAll("[data-n4answer]").forEach(function(b){b.querySelector("button").onclick=function(){var a=b.querySelector(".answer-hidden");a.hidden=false;a.textContent=decodeURIComponent(b.dataset.n4answer)}});
+ }else if(type==="listening"){
+  var pool=[];N4R.forEach(function(r){r.s.forEach(function(s){pool.push(s)})});var i=0,score=0,qs=shuf(pool).slice(0,8);
+  function next(){if(i>=qs.length){var lp=Math.round(score/qs.length*100);S.n4listen=Math.max(S.n4listen||0,lp);save();out.innerHTML=back+'<div class="qb"><div class="score">'+score+'<small>/'+qs.length+' · '+lp+'%</small></div><p>N4 Listening অনুশীলন শেষ।</p><button class="btn" id="n4Again">আবার করো</button></div>';$("#n4Again").onclick=function(){n4Module("listening")};return}
+   var x=qs[i],seen={};var distractors=[];pool.forEach(function(y){if(y!==x&&y[2]!==x[2]&&!seen[y[2]]){seen[y[2]]=1;distractors.push(y[2])}});var opts=shuf([x[2]].concat(shuf(distractors).slice(0,3)));
+   out.innerHTML=back+'<p class="hint">প্রশ্ন '+(i+1)+' / '+qs.length+' · আগে Japanese system voice শুনে উত্তর দাও</p><div class="qb tc"><button class="btn" id="n4Play">🔊 শোনো</button></div><div class="opts">'+opts.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div><div id="n4Feedback"></div>';
+   $("#n4Play").onclick=function(){say(x[0])};say(x[0]);
+   out.querySelectorAll(".o").forEach(function(b){b.onclick=function(){out.querySelectorAll(".o").forEach(function(o){o.disabled=true;if(o.textContent===x[2])o.classList.add("ok")});if(b.textContent===x[2])score++;else{b.classList.add("no2");recordWrong({kind:"listening",question:x[0],answer:x[2],chosen:b.textContent,level:"N4"})}$("#n4Feedback").innerHTML='<button class="btn" id="n4Next">পরের প্রশ্ন →</button>';$("#n4Next").onclick=function(){i++;next()}}})
+  }next();
+ }else if(type==="quiz"){
+  var i=0,score=0,qs=shuf(N4QUIZ.slice());
+  function next(){if(i>=qs.length){var pc=Math.round(score/qs.length*100);S.n4mock=S.n4mock||{};S.n4mock.best=Math.max(S.n4mock.best||0,pc);save();out.innerHTML=back+'<div class="qb"><div class="score">'+score+'<small>/'+qs.length+' · '+pc+'%</small></div><p>N4 কুইজ শেষ। ভুলগুলো খাতায় রাখা হয়েছে।</p><button class="btn" id="n4Retry">আবার পরীক্ষা</button></div>';$("#n4Retry").onclick=function(){n4Module("quiz")};return}
+   var q=qs[i];out.innerHTML=back+'<p class="hint">N4 Quiz · '+(i+1)+' / '+qs.length+'</p><div class="qb"><div class="jp">'+q[0]+'</div></div><div class="opts">'+q[1].map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div><div id="n4Ans"></div>';
+   out.querySelectorAll(".o").forEach(function(b,k){b.onclick=function(){out.querySelectorAll(".o").forEach(function(o){o.disabled=true;if(q[1].indexOf(o.textContent)===q[2])o.classList.add("ok")});if(k===q[2])score++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:q[0],answer:q[1][q[2]],chosen:q[1][k],level:"N4"})}$("#n4Ans").innerHTML='<button class="btn" id="n4Next">পরের প্রশ্ন →</button>';$("#n4Next").onclick=function(){i++;next()}}})
+  }next();
+ }
+ $("#n4Home").onclick=n4Hub;
+}
+
 function setUpgradeTabs(){
  var nav=$("#tabs");
- [["wrong","ভুল খাতা"],["speak","বলা"],["write","কানজি লেখা"],["levels","N5–N1"]].forEach(function(x){if(!nav.querySelector('[data-v="'+x[0]+'"]')){var b=document.createElement("button");b.dataset.v=x[0];b.textContent=x[1];nav.appendChild(b)}});
+ [["wrong","ভুল খাতা"],["speak","বলা"],["write","কানজি লেখা"],["levels","কোর্স"]].forEach(function(x){if(!nav.querySelector('[data-v="'+x[0]+'"]')){var b=document.createElement("button");b.dataset.v=x[0];b.textContent=x[1];nav.appendChild(b)}});
  nav.onclick=function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.v;var routes={start:dashboard,kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock,review:reviewPage,listen:listening,wrong:wrongBook,speak:speaking,write:writing,levels:function(){courseMap("N5")}};if(routes[v]){routes[v]();scrollTo(0,0)}};
 }
 setUpgradeTabs();
