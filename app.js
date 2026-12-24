@@ -513,3 +513,12 @@ function n4Stats(){
  var pct=Math.round(((v/N4V.length)+(g/N4G.length)+(k/N4K.length)+(r/N4R.length)+(l/100)+(m/100))/6*100);
  return {v:v,g:g,k:k,r:r,l:l,m:m,pct:pct};
 }
+function n4Hub(){
+ stop();setTab("levels");var gate=n5Complete(),p=n4Stats();
+ out.innerHTML='<button class="back" id="n4Back">← Dashboard</button><section class="welcome"><p class="eyebrow">দ্বিতীয় ধাপ · JLPT N4</p><h1>আরও স্বাভাবিক জাপানি</h1><p>N5-এর ভিত্তি মজবুত করে দৈনন্দিন কথাবার্তা, দীর্ঘ বাক্য ও নতুন ব্যাকরণ শিখবে।</p></section>'+
+ '<div class="pg"><div class="progress-head"><b>N4 শেখার অগ্রগতি</b><strong>'+p.pct+'%</strong></div><div class="trk"><i style="width:'+p.pct+'%"></i></div><p class="hint">শব্দ '+p.v+'/'+N4V.length+' · Grammar '+p.g+'/'+N4G.length+' · Kanji '+p.k+'/'+N4K.length+' · Reading '+p.r+'/'+N4R.length+' · Listening '+p.l+'% · Quiz '+p.m+'%</p></div>'+
+ (!gate.ok?'<div class="gc"><b>🔒 N4 এখনো বন্ধ</b><p>আগে N5-এর ভিত্তি সম্পন্ন করো। N4 খুলতে নিচের শর্তগুলো পূরণ করতে হবে।</p><p>শব্দ: '+Math.round(gate.wordPct*100)+'% / ৮০%</p><div class="trk"><i style="width:'+Math.min(100,gate.wordPct*100/0.8)+'%"></i></div><p>গল্প: '+gate.read+' / '+ST.length+'টি</p><p>কানজি লেখা: '+Math.round(gate.kanjiPct*100)+'% / ৮০%</p><p>Final Mock: '+(gate.mockOK?'৮০% বা বেশি ✓':'৮০% বা বেশি প্রয়োজন')+'</p></div>':'<div class="gc"><b>🔓 N4 আনলক হয়েছে</b><p>এখন N4-এর পাঠ ও অনুশীলন শুরু করতে পারো।</p></div>')+
+ '<div class="cards">'+[['vocab','শব্দভান্ডার',N4V.length+'টি শব্দ'],['grammar','ব্যাকরণ',N4G.length+'টি ব্যাকরণ'],['kanji','কানজি',N4K.length+'টি কানজি'],['reading','রিডিং',N4R.length+'টি পাঠ'],['listening','লিসেনিং','শুনে বুঝি'],['quiz','কুইজ',N4QUIZ.length+'টি প্রশ্ন']].map(function(x){return '<button class="st" data-n4="'+x[0]+'" '+(!gate.ok?'disabled':'')+'><b>'+x[1]+'</b><small>'+x[2]+'</small><span class="taskgo">'+(gate.ok?'শুরু করো →':'N5 শেষ হলে খুলবে')+'</span></button>'}).join("")+'</div>'+
+ '<p class="hint">কনটেন্ট নোট: এটি প্রচলিত JLPT প্রস্তুতি-উৎসভিত্তিক curated পাঠ-প্যাক; JLPT-এর কোনো একক সরকারি Vocabulary/Kanji তালিকা নেই। N3–N1 আপাতত Coming Soon।</p>';
+ $("#n4Back").onclick=dashboard;out.querySelectorAll("[data-n4]").forEach(function(b){b.onclick=function(){n4Module(b.dataset.n4)}});
+}
