@@ -56,3 +56,9 @@ function startPage(){stop();setTab('start');
  out.innerHTML='<section class="welcome"><p class="eyebrow">তোমার N5 শেখার জায়গা</p><h1>আজ কী শিখবে?</h1><p>একটু একটু করে প্রতিদিন এগিয়ে চলো। নিচের ধাপগুলো অনুসরণ করলেই হবে।</p></section><div class="pg"><div class="progress-head"><b>তোমার শেখার অগ্রগতি</b><strong>'+pct+'%</strong></div><div class="trk"><i style="width:'+pct+'%"></i></div><p class="hint">'+known+' / '+words+' শব্দ জানা · '+stories+' / '+ST.length+' গল্প শেষ</p></div><h2 class="sec">আজকের শেখার ধাপ</h2><div class="cards">'+tasks.map(function(x,i){return '<button class="st task" data-go="'+x[0]+'"><span class="no">০'+(i+1)+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small><span class="taskgo">শুরু করো →</span></button>'}).join('')+'</div><div class="gc"><b>ছোট পরামর্শ</b><p>প্রতিদিন ১৫–২০ মিনিট পড়ো। নতুন শব্দ শেখার পর পরের দিন আবার নিজেকে পরীক্ষা করো। শুধু দেখে নয়—শুনে ও মনে করে বলার চেষ্টা করো।</p></div>';
  out.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){var k=b.dataset.go;({kana:kana,vw:vw,gw:gw,home:home,listen:listening})[k]();scrollTo(0,0)}})
 }
+function reviewPage(){stop();setTab('review');var items=[];
+ ST.forEach(function(s,i){s.v.forEach(function(w,k){if(!S.kn[i+'-'+k])items.push({q:w[0],a:w[2],s:w[1],id:i+'-'+k})})});
+ var all=items.slice(0,40);out.innerHTML='<h2 class="sec">শব্দ ঝালাই</h2><p class="hint">যে শব্দগুলো এখনো “জানি” হিসেবে চিহ্নিত করোনি, সেগুলো আগে দেখো। কার্ড উল্টে অর্থ দেখো, তারপর নিজে মনে করার চেষ্টা করো।</p><div class="pg"><b>'+items.length+'</b>টি শব্দ এখনো ঝালাই করা বাকি</div><div id="reviewDeck"></div>';
+ if(!all.length){$('#reviewDeck').innerHTML='<div class="gc">দারুণ! সব গল্পের শব্দ জানা হিসেবে চিহ্নিত হয়েছে।</div>';return}
+ fcards($('#reviewDeck'),all.map(function(x){return{q:x.q,a:x.a,s:x.s,id:'review:'+x.id,sp:x.q}}),'review')
+}
