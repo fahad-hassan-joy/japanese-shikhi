@@ -194,3 +194,16 @@ function runMock(i){stop();var qs=[],got=[],qi=0;
    var pc=Math.round(ok/qs.length*100);if(S.mk[i]==null||pc>S.mk[i])S.mk[i]=pc;save();
    out.innerHTML='<button class="back" id="bk">← সব টেস্ট</button><div class="qb"><div class="score">'+ok+'<small>/'+qs.length+' ('+pc+'%)</small></div><p>'+(pc>=80?"শক্ত অবস্থা।":pc>=65?"ভালো, তবে দুর্বল অংশ revise করো।":pc>=50?"Review করো, কানা ও শব্দ আবার দেখো।":"Foundation (কানা, শব্দ, ব্যাকরণ) আবার পড়ো।")+'</p><p>'+Object.keys(by).map(function(k){return k+': <b>'+by[k][0]+'/'+by[k][1]+'</b>'}).join(" · ")+'</p></div>'+(ok<qs.length?'<p class="sec">ভুলগুলো</p>':"")+got.filter(function(g){return !good(g)}).map(function(g){return '<div class="gc"><div class="bn">'+g.q.q+'</div>'+(g.q.o?'তোমার উত্তর: '+g.q.o[g.k]+' · সঠিক: <b>'+g.q.o[g.q.a]+'</b>':(g.q.m?'মডেল উত্তর: <b>'+g.q.m+'</b>':'প্রত্যাশিত: <b>'+(g.q.d||[]).join(" / ")+'</b>'))+'</div>'}).join("")+'<p style="margin-top:14px"><button class="btn" id="ag">আবার দাও</button></p>';
    $("#bk").onclick=mock;$("#ag").onclick=function(){runMock(i)};return}
+  var q=qs[qi],hd='<button class="back" id="bk">← সব টেস্ট</button><p class="sec">'+q.n+' · প্রশ্ন '+(qi+1)+' / '+qs.length+'</p>';
+  function nextBtn(){$("#nxt").innerHTML='<p><button class="btn" id="nb">'+(qi+1<qs.length?"পরের প্রশ্ন →":"ফলাফল দেখো")+'</button></p>';$("#nb").onclick=function(){qi++;nx()}}
+  if(q.t==="w"||q.t==="x"){
+   var isx=q.t==="x";
+   out.innerHTML=hd+(isx?'<div class="qb"><button class="btn" id="pl">🔊 শোনো</button><div class="bn" style="margin-top:10px">'+q.q+'</div></div>':'<div class="qb"><div class="bn">'+q.q+'</div>'+(q.h?'<p class="hint" style="margin:8px 0 0">Pattern: '+q.h+'</p>':"")+'</div>')+'<textarea class="wta" id="wa" rows="'+(isx?4:2)+'" placeholder="'+(isx?"যা শুনলে সেটার মূল তথ্য এখানে লেখো…":"জাপানিজে লিখে দেখো…")+'"></textarea><p><button class="btn g" id="rv">'+(isx?"প্রত্যাশিত উত্তর ও স্ক্রিপ্ট দেখো":"মডেল উত্তর দেখো")+'</button></p><div id="nxt"></div>';
+   $("#bk").onclick=mock;
+   if(isx)$("#pl").onclick=function(){say(q.s)};
+   $("#rv").onclick=function(){this.disabled=true;
+    $("#nxt").innerHTML='<div class="qb">'+(isx?'<p class="sec">প্রত্যাশিত তথ্য</p>'+q.d.map(function(x){return '<div class="jp" style="font-size:20px">'+x+'</div>'}).join("")+'<p class="sec" style="margin-top:12px">স্ক্রিপ্ট</p><div class="jp" style="font-size:20px">'+q.s+'</div>':'<div class="jp">'+q.m+'</div><p><button class="btn g" id="sp2">🔊 শোনো</button></p>')+'</div><p class="hint">তোমার উত্তর মিলল?</p><p class="row"><button class="btn" id="yes">✓ ঠিক হয়েছে</button><button class="btn g" id="no">✗ ভুল হয়েছে</button></p>';
+    if(!isx)$("#sp2").onclick=function(){say(q.m)};
+    function grade(v){got.push({q:q,k:v});$("#nxt").querySelector(".row").style.display="none";qi++;nx()}
+    $("#yes").onclick=function(){grade(1)};$("#no").onclick=function(){grade(0)}};
+   return}
