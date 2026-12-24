@@ -291,3 +291,11 @@ function courseMap(level){
  out.innerHTML='<button class="back" id="backDash">← Dashboard</button><div class="welcome"><p class="eyebrow">প্রথম ধাপ · JLPT COURSE</p><h1>N5 · একদম শুরু থেকে</h1><p>কানা, শব্দ, ব্যাকরণ, কানজি, পড়া, শোনা ও পরীক্ষা—N5-এর ভিত্তি মজবুত করো।</p></div><div class="gc"><b>N5 পাঠ সক্রিয়</b><p>তোমার বর্তমান N5 পাঠ, গল্প, Vocabulary, Grammar, Kanji, Listening ও Mock Test ব্যবহার করো।</p><button class="btn" id="openN5">N5 পাঠ শুরু করো</button></div><div class="gc"><b>N4 আনলক করার নিয়ম</b><p>সব N5 শব্দের অন্তত ৮০% জানা, সব N5 গল্প পড়া, সব N5 কানজির অন্তত ৮০% লেখার অনুশীলন এবং Final Mock-এ ৮০% বা বেশি পেতে হবে।</p></div>';
  $("#backDash").onclick=dashboard;$("#openN5").onclick=home;
 }
+function wrongBook(){
+ stop();setTab("wrong");
+ var list=S.wrong;
+ out.innerHTML='<button class="back" id="bkDash">← Dashboard</button><h2 class="sec">ভুল উত্তরের খাতা</h2><p class="hint">কুইজ, মক টেস্ট ও Listening-এ ভুল হওয়া উত্তরগুলো এখানে জমা থাকবে।</p><div class="pg"><b>'+list.length+'</b>টি সংরক্ষিত ভুল <button class="btn g" id="clearWrong">সব মুছো</button></div><div id="wrongList">'+(list.length?list.map(function(w,i){return '<div class="gc"><div class="progress-head"><b>'+(i+1)+'. '+w.level+' · '+w.kind+'</b><small>'+new Date(w.date).toLocaleDateString("bn-BD")+'</small></div><div class="jp">'+w.question+'</div><p class="hint">তোমার উত্তর: <span class="wrong-answer">'+w.chosen+'</span></p><p>সঠিক উত্তর: <b class="right-answer">'+w.answer+'</b></p><button class="btn g" data-remove="'+w.id+'">এই প্রশ্ন বাদ দাও</button></div>'}).join(""):'<div class="gc">এখনো কোনো ভুল উত্তর নেই। কুইজ অনুশীলন করলে ভুলগুলো এখানে জমা হবে।</div>')+'</div>';
+ $("#bkDash").onclick=dashboard;
+ $("#clearWrong").onclick=function(){if(confirm("সব ভুল উত্তর মুছে ফেলবে?")){S.wrong=[];save();wrongBook()}};
+ out.querySelectorAll("[data-remove]").forEach(function(b){b.onclick=function(){S.wrong=S.wrong.filter(function(w){return w.id!==b.dataset.remove});save();wrongBook()}});
+}
