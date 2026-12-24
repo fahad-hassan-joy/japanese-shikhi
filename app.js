@@ -304,3 +304,20 @@ function speaking(){
  var prompts=[["こんにちは。","Konnichiwa.","হ্যালো / শুভ দুপুর।"],["わたしは学生です。","Watashi wa gakusei desu.","আমি শিক্ষার্থী।"],["日本語を勉強しています。","Nihongo o benkyou shite imasu.","আমি জাপানি শিখছি।"],["もう一度お願いします。","Mou ichido onegaishimasu.","আরেকবার বলবেন, অনুগ্রহ করে।"],["駅はどこですか。","Eki wa doko desu ka.","স্টেশন কোথায়?"]];
  var idx=0,stream=null,rec=null,chunks=[];
  function render()
+{
+  var x=prompts[idx];
+  out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Speaking Practice</h2><p class="hint">বাক্যটি শোনো, নিজে উচ্চারণ করো, তারপর নিজের কণ্ঠ রেকর্ড করে শুনে দেখো।</p><div class="qb tc"><div class="jp" style="font-size:30px">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="sayIt">🔊 জাপানি উচ্চারণ শোনো</button></div><div class="voice-panel"><label for="voiceChoice">Japanese voice:</label><select id="voiceChoice"><option value="">ডিভাইসের সেরা Japanese voice</option></select><small class="hint">এটি ডিভাইসের TTS voice; native speaker-এর রেকর্ড করা অডিও নয়।</small></div><div class="gc"><b>নিজের উচ্চারণ রেকর্ড</b><p class="hint" id="recStatus">মাইক্রোফোন ব্যবহারের অনুমতি লাগবে। রেকর্ডিং শুধু এই ব্রাউজার সেশনে থাকবে।</p><button class="btn" id="record">● রেকর্ড শুরু</button> <button class="btn g" id="playRec" disabled>▶ রেকর্ড শুনো</button></div><div class="row"><button class="btn g" id="prev" '+(idx===0?'disabled':'')+'>← আগের</button><button class="btn" id="next">পরের বাক্য →</button></div><p class="hint">নোট: ব্রাউজারের Speech Recognition সব ডিভাইসে সমর্থিত নয়। এখানে রেকর্ড ও নিজের কণ্ঠ শোনার সুবিধা দেওয়া হয়েছে; স্বয়ংক্রিয় উচ্চারণ স্কোর দাবি করা হচ্ছে না।</p>';
+  $("#bk").onclick=dashboard;var voiceSel=$("#voiceChoice");function fillVoices(){var vs=japaneseVoices(),old=selectedJapaneseVoice;voiceSel.innerHTML="";var auto=document.createElement("option");auto.value="";auto.textContent="ডিভাইসের সেরা Japanese voice";voiceSel.appendChild(auto);vs.forEach(function(v){var o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";voiceSel.appendChild(o)});voiceSel.value=old||""}fillVoices();if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=fillVoices;voiceSel.onchange=function(){selectedJapaneseVoice=this.value};$("#sayIt").onclick=function(){say(x[0])};
+  $("#prev").onclick=function(){idx=Math.max(0,idx-1);render()};$("#next").onclick=function(){idx=(idx+1)%prompts.length;render()};
+  $("#record").onclick=async function(){
+   var btn=this,status=$("#recStatus");
+   if(rec&&rec.state==="recording"){rec.stop();btn.textContent="● আবার রেকর্ড";status.textContent="রেকর্ড শেষ। এখন শুনে দেখতে পারো।";return}
+   try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error("এই ব্রাউজারে অডিও রেকর্ড সমর্থিত নয়।");
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];rec=new MediaRecorder(stream);
+    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){var blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});var url=URL.createObjectURL(blob);var player=new Audio(url);$("#playRec").disabled=false;$("#playRec").onclick=function(){player.currentTime=0;player.play()};if(stream)stream.getTracks().forEach(function(t){t.stop()})};
+    rec.start();btn.textContent="■ রেকর্ড বন্ধ";status.textContent="রেকর্ড হচ্ছে… বাক্যটি বলো।";
+   }catch(e){status.textContent=e.message||"মাইক্রোফোন চালু করা যায়নি। HTTPS বা localhost ব্যবহার করে অনুমতি দাও।"}
+  };
+ }
