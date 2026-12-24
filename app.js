@@ -222,3 +222,15 @@ function adv48(el){var L=D.g48,rg=[["0","সব ৪৮টি লেসন"],["1"
  $("#q1").onclick=function(){mcq($("#gq"),allB.map(function(b,i){return{q:b,a:allJ[i],sm:1,pool:allJ}}),"adv48a",10)};
  $("#q2").onclick=function(){mcq($("#gq"),allJ.map(function(j,i){return{q:j,a:allB[i],sm:1,pool:allB}}),"adv48b",10)};
  bindRows(el)}
+function sayR(t,r){try{run++;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+function listening(){stop();setTab('listen');
+ out.innerHTML='<div class="cards"><button class="st" id="l1"><span class="bt">বাক্য শুনে বোঝো</span><small>গল্পের বাক্য শুনে অর্থ বাছো (১০টি প্রশ্ন)</small></button><button class="st" id="l2"><span class="bt">স্ক্রিপ্ট ড্রিল (Advanced)</span><small>'+D.lu.length+'টি ছোট শোনার ইউনিট, ডিকটেশন ও চেকলিস্টসহ</small></button></div>';
+ $("#l1").onclick=listening0;$("#l2").onclick=lunits}
+function lunits(){stop();setTab('listen');
+ out.innerHTML='<button class="back" id="bk">← শোনার অনুশীলন</button><p class="hint">বইয়ে অডিও নেই। ফোনের জাপানি ভয়েসে স্ক্রিপ্ট শুনে আগে নিজে মূল তথ্য লেখো, তারপর স্ক্রিপ্ট মিলিয়ে নাও।</p><div class="cards">'+D.lu.map(function(u,i){return '<button class="st" data-i="'+i+'"><span class="no">0'+(i+1)+'</span><span class="bt">'+u.t+'</span><small>শোনা ও ডিকটেশন</small></button>'}).join("")+'</div>';
+ $("#bk").onclick=listening;out.querySelectorAll(".st").forEach(function(b){b.onclick=function(){lunit(+b.dataset.i);scrollTo(0,0)}})}
+function lunit(i){stop();var u=D.lu[i],tx=u.s.replace(/(客|店員|[AB]): /g,"");
+ out.innerHTML='<button class="back" id="bk">← সব ইউনিট</button><h2 style="margin:0 0 8px">'+(i+1)+'. '+u.t+'</h2><div class="nt">কৌশল: '+u.tip+'</div><p class="row"><button class="btn" id="p1">🔊 শোনো</button><button class="btn g" id="p2">🐢 ধীরে শোনো</button></p><p class="hint">যা শুনলে (শুধু keyword) লিখে রাখো:</p><textarea class="wta" rows="3" placeholder="সময়, সংখ্যা, জায়গা, নাম…"></textarea><div class="qb"><p class="sec">চেকলিস্ট</p>কে? · কোথায়? · কখন? · কী করছে? · সংখ্যা/দাম? · positive না negative?</div><p><button class="btn g" id="rv">স্ক্রিপ্ট ও বাংলা দেখো</button></p><div id="rs"></div>';
+ $("#bk").onclick=lunits;$("#p1").onclick=function(){sayR(tx,.8)};$("#p2").onclick=function(){sayR(tx,.55)};
+ $("#rv").onclick=function(){$("#rs").innerHTML='<div class="qb"><div class="jp" style="font-size:20px">'+u.s+'</div><p class="bn" style="margin:10px 0 0">'+u.bn+'</p></div>'}}
+var qsx=0;
