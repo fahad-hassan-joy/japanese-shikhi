@@ -504,3 +504,12 @@ function n5Complete(){
  var mockOK=[0,1].some(function(k){return (S.mk||{})[k]>=80});
  return {ok:wordPct>=.8&&read===ST.length&&mockOK&&kanjiPct>=.8,wordPct:wordPct,read:read,kanjiPct:kanjiPct,mockOK:mockOK};
 }
+function n4Stats(){
+ var v=Object.keys(S.n4v||{}).filter(function(k){return S.n4v[k]}).length;
+ var g=Object.keys(S.n4g||{}).filter(function(k){return S.n4g[k]}).length;
+ var k=Object.keys(S.n4k||{}).filter(function(x){return S.n4k[x]}).length;
+ var r=Object.keys(S.n4r||{}).filter(function(x){return S.n4r[x]}).length;
+ var l=S.n4listen||0,m=(S.n4mock&&S.n4mock.best)||0;
+ var pct=Math.round(((v/N4V.length)+(g/N4G.length)+(k/N4K.length)+(r/N4R.length)+(l/100)+(m/100))/6*100);
+ return {v:v,g:g,k:k,r:r,l:l,m:m,pct:pct};
+}
