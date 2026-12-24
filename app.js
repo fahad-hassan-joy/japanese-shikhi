@@ -207,3 +207,10 @@ function runMock(i){stop();var qs=[],got=[],qi=0;
     function grade(v){got.push({q:q,k:v});$("#nxt").querySelector(".row").style.display="none";qi++;nx()}
     $("#yes").onclick=function(){grade(1)};$("#no").onclick=function(){grade(0)}};
    return}
+  out.innerHTML=hd+(q.p?'<div class="qb"><div class="jp">'+q.p+'</div><p><button class="btn g" id="pp">🔊 পড়ে শোনাও</button></p></div>':"")+(q.s?'<div class="qb"><button class="btn" id="pl">🔊 শোনো</button><div class="jp" id="tr" style="display:none;margin-top:10px">'+q.s+'</div></div>':"")+'<div class="qb"><div class="bn">'+q.q+'</div></div><div class="opts">'+q.o.map(function(o,k){return '<button class="o">'+"ABCD".charAt(k)+") "+o+'</button>'}).join("")+'</div><div id="nxt"></div>';
+  $("#bk").onclick=mock;
+  if(q.p)$("#pp").onclick=function(){say(q.p)};
+  if(q.s)$("#pl").onclick=function(){say(q.s.replace(/[AB]: /g,""))};
+  var bs=out.querySelectorAll(".o");
+  bs.forEach(function(b,k){b.onclick=function(){bs.forEach(function(z,j){z.disabled=true;if(j===q.a)z.classList.add("ok")});if(k!==q.a)b.classList.add("no2");got.push({q:q,k:k});if(q.s)$("#tr").style.display="block";nextBtn()}})})()}
+var ga="0";
