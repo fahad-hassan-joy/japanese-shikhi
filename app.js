@@ -241,3 +241,13 @@ function qref(el){var Q=D.qr;
 $("#tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;({start:startPage,kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock,review:reviewPage,listen:listening})[b.dataset.v]();scrollTo(0,0)};
 
 /* ===== Japanese Learning Platform upgrade ===== */
+S.wrong = Array.isArray(S.wrong) ? S.wrong : [];
+S.daily = S.daily || {};
+S.streak = S.streak || {last:"",count:0};
+function recordWrong(x){
+  if(!x || !x.question) return;
+  var id="w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  S.wrong.unshift({id:id,question:String(x.question).replace(/<[^>]*>/g," ").slice(0,240),answer:String(x.answer||""),chosen:String(x.chosen||""),kind:x.kind||"quiz",section:x.section||"",level:x.level||"N5",date:new Date().toISOString()});
+  if(S.wrong.length>500)S.wrong.length=500;
+  save();
+}
