@@ -522,3 +522,15 @@ function n4Hub(){
  '<p class="hint">কনটেন্ট নোট: এটি প্রচলিত JLPT প্রস্তুতি-উৎসভিত্তিক curated পাঠ-প্যাক; JLPT-এর কোনো একক সরকারি Vocabulary/Kanji তালিকা নেই। N3–N1 আপাতত Coming Soon।</p>';
  $("#n4Back").onclick=dashboard;out.querySelectorAll("[data-n4]").forEach(function(b){b.onclick=function(){n4Module(b.dataset.n4)}});
 }
+function n4Module(type){
+ stop();setTab("levels");
+ var back='<button class="back" id="n4Home">← N4 কোর্স</button>';
+ if(type==="vocab"){
+  out.innerHTML=back+'<h2 class="sec">N4 শব্দভান্ডার</h2><p class="hint">'+N4V.length+'টি শব্দ · উচ্চারণ শুনো, অর্থ পড়ো, তারপর জানা হিসেবে চিহ্নিত করো।</p><input id="n4Search" type="search" placeholder="শব্দ / উচ্চারণ / বাংলা অর্থ খুঁজুন" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:8px 0 14px"><div class="cards" id="n4WordCards">'+N4V.map(function(x,i){var done=!!(S.n4v&&S.n4v[i]);return '<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><p>'+x[2]+'</p><button class="btn g" data-say="'+i+'">🔊 শোনো</button> <button class="btn" data-known="'+i+'">'+(done?'✓ জানা':'জানি')+'</button></div>'}).join("")+'</div>';
+  function bindN4Words(){out.querySelectorAll("[data-say]").forEach(function(b){b.onclick=function(){say(N4V[+b.dataset.say][0])}});out.querySelectorAll("[data-known]").forEach(function(b){b.onclick=function(){S.n4v=S.n4v||{};S.n4v[b.dataset.known]=1;save();n4Module("vocab")}})}
+  bindN4Words();$("#n4Search").oninput=function(){var q=this.value.trim().toLowerCase();var cards=N4V.map(function(x,i){return {x:x,i:i}}).filter(function(o){return !q||o.x.join(" ").toLowerCase().indexOf(q)>=0});$("#n4WordCards").innerHTML=cards.map(function(o){var x=o.x,i=o.i,done=!!(S.n4v&&S.n4v[i]);return '<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><p>'+x[2]+'</p><button class="btn g" data-say="'+i+'">🔊 শোনো</button> <button class="btn" data-known="'+i+'">'+(done?'✓ জানা':'জানি')+'</button></div>'}).join("")||'<p class="hint">কোনো শব্দ পাওয়া যায়নি।</p>';bindN4Words()};
+ }else if(type==="grammar"){
+  out.innerHTML=back+'<h2 class="sec">N4 ব্যাকরণ</h2><p class="hint">প্রতিটি নিয়মের ব্যাখ্যা, উদাহরণ ও বাংলা অর্থ পড়ো।</p>'+N4G.map(function(x,i){return '<div class="gc"><b>'+(i+1)+'. '+x[0]+'</b><p>'+x[1]+'</p><div class="jp">'+x[2]+'</div><p>'+x[3]+'</p><button class="btn g" data-gsay="'+i+'">🔊 উদাহরণ শোনো</button> <button class="btn" data-gdone="'+i+'">'+(S.n4g&&S.n4g[i]?'✓ শিখেছি':'শিখেছি')+'</button></div>'}).join("");
+  out.querySelectorAll("[data-gsay]").forEach(function(b){b.onclick=function(){say(N4G[+b.dataset.gsay][2])}});out.querySelectorAll("[data-gdone]").forEach(function(b){b.onclick=function(){S.n4g=S.n4g||{};S.n4g[b.dataset.gdone]=1;save();n4Module("grammar")}});
+ }else if(type==="kanji"){
+  var kidx=0;
