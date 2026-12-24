@@ -534,3 +534,12 @@ function n4Module(type){
   out.querySelectorAll("[data-gsay]").forEach(function(b){b.onclick=function(){say(N4G[+b.dataset.gsay][2])}});out.querySelectorAll("[data-gdone]").forEach(function(b){b.onclick=function(){S.n4g=S.n4g||{};S.n4g[b.dataset.gdone]=1;save();n4Module("grammar")}});
  }else if(type==="kanji"){
   var kidx=0;
+  function renderK(){var x=N4K[kidx];out.innerHTML=back+'<h2 class="sec">N4 Kanji Writing</h2><div class="gc"><div class="jp" style="font-size:48px">'+x[0]+'</div><b>'+x[2]+'</b><p>Reading: '+x[1]+' · উদাহরণ: '+x[3]+'</p><p class="hint">স্ট্রোকের ক্রমের নম্বরযুক্ত চিত্র (ইন্টারনেট প্রয়োজন)</p><img class="stroke-guide" alt="'+x[0]+' stroke order" src="'+strokeURL(x[0])+'" onerror="this.hidden=true"><small>Stroke data: KanjiVG / Kan-G · CC BY-SA 3.0</small></div><canvas id="n4Pad" width="600" height="360" style="width:100%;touch-action:none;border:1px solid var(--line);border-radius:14px;background:var(--card)"></canvas><div class="row"><button class="btn g" id="n4Clear">মুছো</button><button class="btn" id="n4Done">অনুশীলন করেছি</button></div><div class="row"><button class="btn g" id="n4Prev">← আগের</button><button class="btn g" id="n4Next">পরের →</button></div><p class="hint">'+(kidx+1)+' / '+N4K.length+' · নম্বরযুক্ত স্ট্রোক-চিত্র দেখে অনুশীলন করো; ক্যানভাস স্বয়ংক্রিয়ভাবে লেখা যাচাই করে না।</p>';
+   var c=$("#n4Pad"),ctx=c.getContext("2d"),draw=false;ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#222";
+   c.onpointerdown=function(e){draw=true;c.setPointerCapture(e.pointerId);var r=c.getBoundingClientRect();ctx.beginPath();ctx.moveTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height)};
+   c.onpointermove=function(e){if(!draw)return;var r=c.getBoundingClientRect();ctx.lineTo((e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height);ctx.stroke()};
+   c.onpointerup=c.onpointercancel=function(){draw=false};
+   $("#n4Clear").onclick=function(){ctx.clearRect(0,0,c.width,c.height)};
+   $("#n4Done").onclick=function(){S.n4k=S.n4k||{};S.n4k[x[0]]=1;save();$("#n4Done").textContent="✓ সংরক্ষিত"};
+   $("#n4Prev").onclick=function(){kidx=(kidx+N4K.length-1)%N4K.length;renderK()};$("#n4Next").onclick=function(){kidx=(kidx+1)%N4K.length;renderK()};
+  }renderK();
