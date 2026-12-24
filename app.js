@@ -170,3 +170,10 @@ function kana(){stop();setTab("kana");var isD=!!KD[kd];
  out.querySelectorAll(".lv .chip").forEach(function(b){b.onclick=function(){kd=b.dataset.k;km="chart";kana()}});
  out.querySelectorAll(".sub button").forEach(function(b){b.onclick=function(){km=b.dataset.m;kana()}});
  var el=$("#kc");
+ if(kd==="gr"){el.innerHTML='<p class="sec">প্রথম ২০টি দরকারি অভিবাদন</p>'+rows(D.gr)+'<p class="sec" style="margin-top:18px">সংখ্যা</p><div id="g1"></div><p class="hint" style="margin-top:8px">বয়স: ১ বছর = いっさい (issai), ৮ = はっさい (hassai), ১০ = じゅっさい (jussai), ২০ = はたち (hatachi)।</p><p class="sec" style="margin-top:18px">সময়</p><div id="g2"></div><p class="sec" style="margin-top:18px">পরিচয়ের সহজ বাক্য</p>'+rows(IN);bindRows(el);chart($("#g1"),NMI,"nm");chart($("#g2"),TMI,"tm");return}
+ if(kd==="ch"){el.innerHTML='<p class="hint">যেদিন যেটা শেষ করবে, সেটাতে ট্যাপ করো।</p>'+CH.map(function(x,i){return '<button class="gc ck'+(S.ch[i]?" on":"")+'" data-i="'+i+'"><b>দিন '+x[0]+(S.ch[i]?" ✓":"")+'</b>'+x[1]+' · '+x[2]+'</button>'}).join("");
+  el.querySelectorAll(".ck").forEach(function(b){b.onclick=function(){S.ch[b.dataset.i]=!S.ch[b.dataset.i];save();kana()}});return}
+ var ex=(kd==="hira2"||kd==="kata2")?'<p class="sec" style="margin-top:18px">লম্বা স্বর ও ছোট っ: শুনে পার্থক্য ধরুন</p>'+rows(PAIRS):"";
+ el.innerHTML=(km==="chart"?'<div class="nt">'+NT[kd]+'</div>':"")+'<div id="kb"></div>'+(km==="chart"?ex:"");bindRows(el);
+ ({chart:function(e,i,k){chart(e,i,k,"g0","যেকোনো ঘরে ট্যাপ করলে উচ্চারণ শোনা যাবে।")},cards:fcards,quiz:mcq})[km]($("#kb"),KD[kd],kd)}
+function kanji(){stop();setTab("kanji");
