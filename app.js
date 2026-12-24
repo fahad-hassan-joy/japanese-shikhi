@@ -92,3 +92,10 @@ var CH=[["১","あ-そ + ア-ソ","লেখা না দেখে ৩০ট�
 function rows(a){return a.map(function(x){return '<div class="ph" data-s="'+x[0]+'"><div><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div></div><span>🔊</span></div>'}).join("")}
 function bindRows(el){el.querySelectorAll(".ph").forEach(function(r){r.onclick=function(){say(r.dataset.s)}})}
 function chart(el,it,key,cls,hint)
+{
+ el.innerHTML=(hint?'<p class="hint">'+hint+'</p>':"")+'<div class="grid '+(cls||(it[0].s?"g1":"g0"))+'">'+it.map(function(x,i){return '<button class="c'+(S.k2[x.id||key+"-"+i]?" k":"")+'" data-i="'+i+'"><span class="q">'+x.q+'</span><span class="a">'+x.a+'</span>'+(x.s?'<span class="s">'+x.s+'</span>':"")+'</button>'}).join("")+'</div>';
+ el.querySelectorAll(".c").forEach(function(b){b.onclick=function(){var x=it[b.dataset.i];say(x.sp||x.q)}})}
+function fcards(el,it,key){var dk=shuf(it.map(function(x,i){return i})).sort(function(a,b){return !!S.k2[it[a].id||key+"-"+a]-!!S.k2[it[b].id||key+"-"+b]}),di=0;
+ (function show(){
+  if(di>=dk.length){var n=0;it.forEach(function(x,i){if(S.k2[x.id||key+"-"+i])n++});el.innerHTML='<p><b>ডেক শেষ।</b> '+it.length+' টির মধ্যে '+n+' টি জানা আছে।</p><button class="btn" id="re">আবার শুরু</button>';$("#re").onclick=function(){fcards(el,it,key)};return}
+  var k=dk[di],x=it[k];
