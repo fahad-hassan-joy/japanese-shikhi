@@ -321,3 +321,10 @@ function speaking(){
    }catch(e){status.textContent=e.message||"মাইক্রোফোন চালু করা যায়নি। HTTPS বা localhost ব্যবহার করে অনুমতি দাও।"}
   };
  }
+ render();
+}
+function writing(){
+ stop();setTab("write");
+ var idx=0,keys=(D.kj||[]);
+ out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Kanji Writing Practice</h2><p class="hint">কানজি দেখে ক্যানভাসে নিজে লেখার অনুশীলন করো। পাশের নম্বরযুক্ত স্ট্রোক-চিত্র দেখে সঠিক ক্রমে লেখার অনুশীলন করো। ক্যানভাস নিজে থেকে লেখা যাচাই করে না।</p><div class="gc"><div class="progress-head"><b id="kanjiChar" class="jp" style="font-size:42px">'+keys[0][0]+'</b><span id="kanjiMeaning">'+keys[0][2]+'</span></div><p class="hint">স্ট্রোকের ক্রমের নম্বরযুক্ত চিত্র (ইন্টারনেট প্রয়োজন)</p><img id="strokeGuide" class="stroke-guide" alt="Kanji stroke order" src="'+strokeURL(keys[0][0])+'" onerror="this.hidden=true"><small>Stroke data: KanjiVG / Kan-G · CC BY-SA 3.0</small><div class="row"><button class="btn g" id="prevK">← আগের</button><button class="btn g" id="nextK">পরের →</button></div></div><canvas id="writePad" width="700" height="420" aria-label="Kanji writing canvas"></canvas><div class="row"><button class="btn g" id="clearPad">মুছে ফেলো</button><button class="btn" id="saveKanji">এই কানজি অনুশীলন করেছি ✓</button></div><p class="hint" id="writeStatus"></p>';
+ $("#bk").onclick=dashboard;
