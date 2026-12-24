@@ -214,3 +214,11 @@ function runMock(i){stop();var qs=[],got=[],qi=0;
   var bs=out.querySelectorAll(".o");
   bs.forEach(function(b,k){b.onclick=function(){bs.forEach(function(z,j){z.disabled=true;if(j===q.a)z.classList.add("ok")});if(k!==q.a)b.classList.add("no2");got.push({q:q,k:k});if(q.s)$("#tr").style.display="block";nextBtn()}})})()}
 var ga="0";
+function adv48(el){var L=D.g48,rg=[["0","সব ৪৮টি লেসন"],["1","G01–G12 · বাক্যের ভিত্তি ও particle"],["2","G13–G24 · স্থান-সময়, অস্তিত্ব ও বিশেষণ"],["3","G25–G36 · ক্রিয়ার রূপ ও অনুরোধ"],["4","G37–G48 · প্রস্তাব, অভিজ্ঞতা ও তুলনা"]],
+ lo=ga==="0"?0:(+ga-1)*12,hi=ga==="0"?48:lo+12,allJ=[],allB=[];
+ L.forEach(function(g){g.x.forEach(function(x){allJ.push(x[0]);allB.push(x[1])})});
+ el.innerHTML=sel(rg,ga,"gsel")+'<p class="hint">৪৮টি core grammar lesson। প্রতিটি খুলে নিয়ম, উদাহরণ ও মনে রাখার বিষয় দেখো; উদাহরণে ট্যাপ করলে উচ্চারণ শোনা যাবে।</p><p class="row" style="margin-bottom:12px"><button class="btn g" id="q1">বাংলা→জাপানি কুইজ</button><button class="btn g" id="q2">জাপানি→বাংলা কুইজ</button></p><div id="gq"></div><div id="gl">'+L.slice(lo,hi).map(function(g){return '<details class="gc"><summary><span class="gt">'+g.id+' · '+g.t+'</span> <span class="ro">'+g.tag+'</span></summary><p>'+g.e+'</p><div class="nt">'+g.f.join("<br>")+'</div>'+g.x.map(function(x){return '<div class="ph" data-s="'+x[0]+'"><div><div class="jp" style="font-size:20px">'+x[0]+'</div><div class="bn">'+x[1]+'</div></div><span>🔊</span></div>'}).join("")+'<p class="hint">মনে রাখুন: '+g.n+'</p></details>'}).join("")+'</div>';
+ $("#gsel").onchange=function(){ga=this.value;adv48(el)};
+ $("#q1").onclick=function(){mcq($("#gq"),allB.map(function(b,i){return{q:b,a:allJ[i],sm:1,pool:allJ}}),"adv48a",10)};
+ $("#q2").onclick=function(){mcq($("#gq"),allJ.map(function(j,i){return{q:j,a:allB[i],sm:1,pool:allB}}),"adv48b",10)};
+ bindRows(el)}
