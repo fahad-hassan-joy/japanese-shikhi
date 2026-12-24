@@ -77,3 +77,18 @@ var HB=pr("あ a,い i,う u,え e,お o,か ka,き ki,く ku,け ke,こ ko,さ 
 DK=pr("が ga,ぎ gi,ぐ gu,げ ge,ご go,ざ za,じ ji,ず zu,ぜ ze,ぞ zo,だ da,ぢ ji,づ zu,で de,ど do,ば ba,び bi,ぶ bu,べ be,ぼ bo,ぱ pa,ぴ pi,ぷ pu,ぺ pe,ぽ po"),
 YO=pr("きゃ kya,きゅ kyu,きょ kyo,しゃ sha,しゅ shu,しょ sho,ちゃ cha,ちゅ chu,ちょ cho,にゃ nya,にゅ nyu,にょ nyo,ひゃ hya,ひゅ hyu,ひょ hyo,みゃ mya,みゅ myu,みょ myo,りゃ rya,りゅ ryu,りょ ryo,ぎゃ gya,ぎゅ gyu,ぎょ gyo,じゃ ja,じゅ ju,じょ jo,びゃ bya,びゅ byu,びょ byo,ぴゃ pya,ぴゅ pyu,ぴょ pyo"),
 D2=DK.concat(YO);
+function kk(a){return a.map(function(x){return{q:kt(x.q),a:x.a}})}
+var KD={hira:HB,kata:kk(HB),hira2:D2,kata2:kk(D2)};
+var NT={
+hira:"জাপানিজে তিন লিপি: <b>হিরাগানা</b> (দেশজ শব্দ, particle, বাক্যের শেষাংশ), <b>কাতাকানা</b> (বিদেশি শব্দ ও নাম), <b>কানজি</b> (অর্থবাহী চীনা উৎসের অক্ষর)। উচ্চারণ টিপ: ん = n; し = shi; ち = chi; つ = tsu; ふ = fu; আর を particle হিসেবে সাধারণত “o” উচ্চারিত হয়।",
+kata:"Katakana দেখতে সাধারণত বেশি কোণাকৃতি। বিদেশি শব্দ ও নামে সবচেয়ে বেশি দেখবেন: テレビ (terebi), スマホ (sumaho), コンビニ (konbini)। লম্বা স্বর বোঝাতে ー চিহ্ন ব্যবহার হয়: コーヒー (koohii)।",
+hira2:"か→が (ka→ga), さ→ざ, た→だ, は→ば, は→ぱ: ছোট দুটি দাগ (゛) বা বৃত্ত (゜) যোগ হলে ধ্বনি বদলায়। きゃ, しゅ, ちょ-এর মতো মিলিত ধ্বনিতে ছোট ゃ ゅ ょ বসে। ছোট <b>っ</b> পরের consonant দ্বিগুণ করে: きって (kitte) = ডাকটিকিট, がっこう (gakkou) = স্কুল। লম্বা স্বর অর্থ বদলে দেয়, তাই নিচের জোড়াগুলো শুনে দেখুন।",
+kata2:"Katakana-তেও একই নিয়ম: カ→ガ, ハ→バ/パ, আর キャ, シュ, チョ। ছোট ッ পরের consonant দ্বিগুণ করে (যেমন ベッド beddo), আর ー লম্বা স্বর বোঝায় (コーヒー koohii)। নিচে লম্বা স্বরের জোড়া শুনে দেখুন।"};
+var PAIRS=[["ここ","koko","এখানে"],["こうこう","koukou","উচ্চ বিদ্যালয়"],["おばさん","obasan","খালা/মধ্যবয়সী নারী"],["おばあさん","obaasan","দাদি/নানি"],["きて","kite","এসো/পরে"],["きって","kitte","ডাকটিকিট"]];
+var NMI=[["০","ゼロ / れい","zero / rei"],["১","いち","ichi"],["২","に","ni"],["৩","さん","san"],["৪","よん / し","yon / shi"],["৫","ご","go"],["৬","ろく","roku"],["৭","なな / しち","nana / shichi"],["৮","はち","hachi"],["৯","きゅう / く","kyuu / ku"],["১০","じゅう","juu"],["১০০","ひゃく","hyaku"],["১০০০","せん","sen"],["১০,০০০","いちまん","ichiman"]].map(function(x){return{q:x[1],a:x[0],s:x[2],sp:x[1].split(" / ")[0]}});
+var TMI=[["৭:০০","しちじ","৭টা"],["৭:৩০","しちじはん","সাড়ে ৭টা"],["৯:১০","くじじゅっぷん","৯টা ১০"],["১২:০০","じゅうにじ","১২টা"],["AM","ごぜん","পূর্বাহ্ন"],["PM","ごご","অপরাহ্ন"]].map(function(x){return{q:x[1],a:x[0],s:x[2],sp:x[1]}});
+var IN=[["わたしはラヒムです。","Watashi wa Rahimu desu.","আমি রহিম।"],["バングラデシュじんです。","Banguradeshu jin desu.","আমি বাংলাদেশি।"],["がくせいです。","Gakusei desu.","আমি শিক্ষার্থী।"],["にほんごをべんきょうします。","Nihongo o benkyou shimasu.","আমি জাপানিজ পড়ি।"],["どうぞよろしくおねがいします。","Douzo yoroshiku onegaishimasu.","পরিচিত হয়ে ভালো লাগল / আপনার সহায়তা কামনা করি।"]];
+var CH=[["১","あ-そ + ア-ソ","লেখা না দেখে ৩০টি পড়ুন"],["২","た-ほ + タ-ホ","২ মিনিটে ২৫টি পড়ুন"],["৩","ま-ん + マ-ン","পুরো চার্ট ১ বার লিখুন"],["৪","゛゜ + きゃ/しゅ/ちょ","২০টি শব্দ পড়ুন"],["৫","ছোট っ + লম্বা স্বর","১০ জোড়া শব্দ বলুন"],["৬","শুভেচ্ছা + সংখ্যা","নিজের পরিচয় দিন"],["৭","পুরো revision","রোমাজি ছাড়া ১ পৃষ্ঠা পড়ুন"]];
+function rows(a){return a.map(function(x){return '<div class="ph" data-s="'+x[0]+'"><div><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div></div><span>🔊</span></div>'}).join("")}
+function bindRows(el){el.querySelectorAll(".ph").forEach(function(r){r.onclick=function(){say(r.dataset.s)}})}
+function chart(el,it,key,cls,hint)
