@@ -564,3 +564,8 @@ function n4Module(type){
  }
  $("#n4Home").onclick=n4Hub;
 }
+function setUpgradeTabs(){
+ var nav=$("#tabs");
+ [["wrong","ভুল খাতা"],["speak","বলা"],["write","কানজি লেখা"],["levels","কোর্স"]].forEach(function(x){if(!nav.querySelector('[data-v="'+x[0]+'"]')){var b=document.createElement("button");b.dataset.v=x[0];b.textContent=x[1];nav.appendChild(b)}});
+ nav.onclick=function(e){var b=e.target.closest("button");if(!b)return;var v=b.dataset.v;var routes={start:dashboard,kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock,review:reviewPage,listen:listening,wrong:wrongBook,speak:speaking,write:writing,levels:function(){courseMap("N5")}};if(routes[v]){routes[v]();scrollTo(0,0)}};
+}
