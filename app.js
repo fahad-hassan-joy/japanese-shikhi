@@ -490,3 +490,17 @@ N4R.push.apply(N4R,[
 {t:"新しい町",b:"নতুন শহর",r:"Atarashii machi",s:[["先月、新しい町に引っ越しました。","Sengetsu, atarashii machi ni hikkoshimashita.","গত মাসে নতুন শহরে বাসা বদল করেছি।"],["近所にはスーパーや病院があって、とても便利です。","Kinjo ni wa suupaa ya byouin ga atte, totemo benri desu.","আশপাশে সুপারমার্কেট ও হাসপাতাল আছে, তাই খুব সুবিধা।"],["まだ友達は少ないですが、毎週地域の活動に参加しています。","Mada tomodachi wa sukunai desu ga, maishuu chiiki no katsudou ni sanka shite imasu.","এখনো বন্ধু কম, তবে প্রতি সপ্তাহে এলাকার কাজে অংশ নিই।"],["少しずつこの町に慣れてきました。","Sukoshi zutsu kono machi ni narete kimashita.","ধীরে ধীরে এই শহরে অভ্যস্ত হয়ে উঠছি।"]],v:[],g:[],q:[["いつ引っ越しましたか。","কখন বাসা বদলেছে?","先月です。"],["毎週何をしていますか。","প্রতি সপ্তাহে কী করে?","地域の活動に参加します。"]]}
 ]);
 /* Keep one canonical card per headword/character/pattern. */
+N4V=N4V.filter(function(x,i,a){return a.findIndex(function(y){return y[0]===x[0]})===i});
+N4G=N4G.filter(function(x,i,a){return a.findIndex(function(y){return y[0]===x[0]})===i});
+N4K=N4K.filter(function(x,i,a){return a.findIndex(function(y){return y[0]===x[0]})===i});
+/* Generate balanced vocabulary recall questions from curated word bank. */
+N4V.forEach(function(w,i){if(i<100){var pool=[],seen={};N4V.forEach(function(z){if(z!==w&&z[2]!==w[2]&&!seen[z[2]]){seen[z[2]]=1;pool.push(z[2])}});var ds=shuf(pool).slice(0,3);var opts=shuf([w[2]].concat(ds));N4QUIZ.push(["「"+w[0]+"」এর অর্থ কোনটি?",opts,opts.indexOf(w[2])])}});
+N4G.forEach(function(g,i){var pool=N4G.filter(function(x){return x!==g}).map(function(x){return x[0]}),opts=shuf([g[0]].concat(shuf(pool).slice(0,3)));N4QUIZ.push(["এই বাক্যে কোন Grammar Pattern ব্যবহৃত হয়েছে?\n"+g[2],opts,opts.indexOf(g[0])])});
+N4R.forEach(function(r){r.q.forEach(function(q){var pool=[];N4R.forEach(function(z){z.q.forEach(function(a){if(a[2]!==q[2]&&pool.indexOf(a[2])<0)pool.push(a[2])})});var opts=shuf([q[2]].concat(shuf(pool).slice(0,3)));N4QUIZ.push([q[0]+"\n"+q[1],opts,opts.indexOf(q[2])])})});
+
+function n5Complete(){
+ var all=vall(true),known=0;all.forEach(function(x){if(S.k2[x.id])known++});
+ var wordPct=all.length?known/all.length:0,read=ST.filter(function(x,i){return !!S.rd[i]}).length,kanji=(D.kj||[]).filter(function(x){return !!S.k2["write:"+x[0]]}).length,kanjiPct=(D.kj||[]).length?kanji/D.kj.length:0;
+ var mockOK=[0,1].some(function(k){return (S.mk||{})[k]>=80});
+ return {ok:wordPct>=.8&&read===ST.length&&mockOK&&kanjiPct>=.8,wordPct:wordPct,read:read,kanjiPct:kanjiPct,mockOK:mockOK};
+}
