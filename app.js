@@ -23,3 +23,10 @@ function home(){run++;try{speechSynthesis.cancel()}catch(e){}setTab("home");
 function story(i,t){run++;try{speechSynthesis.cancel()}catch(e){}cur=i;var s=ST[i];
  out.innerHTML='<button class="back" id="bk">← সব গল্প</button><div class="hd"><span class="jt">'+s.t+'</span><span class="bt">'+s.b+'</span><small>'+s.r+'</small></div><nav class="sub">'+[["read","পড়ো"],["vocab","শব্দ"],["gram","ব্যাকরণ"],["quiz","কুইজ"]].map(function(x){return '<button data-t="'+x[0]+'" class="'+(x[0]===t?"on":"")+'">'+x[1]+'</button>'}).join("")+'</nav><div id="ct"></div>';
  ct=$("#ct");$("#bk").onclick=home;
+ out.querySelectorAll(".sub button").forEach(function(b){b.onclick=function(){story(i,b.dataset.t)}});
+ ({read:read,vocab:vocab,gram:gram,quiz:quiz})[t](i,s)}
+function hl(t,v){var m=[];v.forEach(function(w,k){var c=[w[0]];if(/ます$/.test(w[0])&&w[0].length>3)c.push(w[0].slice(0,-2));c.forEach(function(f){var p=t.indexOf(f);if(p>=0&&!m.some(function(z){return p<z[1]&&p+f.length>z[0]}))m.push([p,p+f.length,k])})});
+ m.sort(function(a,b){return a[0]-b[0]});var r="",c=0;m.forEach(function(z){r+=t.slice(c,z[0])+'<span class="w" data-k="'+z[2]+'">'+t.slice(z[0],z[1])+'</span>';c=z[1]});return r+t.slice(c)}
+function read(i,s){
+ ct.innerHTML='<div class="ctl"><label><input type="checkbox" id="cr" checked> রোমাজি</label><label><input type="checkbox" id="cb" checked> বাংলা</label><button class="btn g" id="pa">▶ সব শোনো</button></div><p class="hint">বাক্যে ট্যাপ করলে উচ্চারণ শোনা যাবে। দাগ দেওয়া শব্দে ট্যাপ করলে অর্থ দেখা যাবে।</p><div id="sl">'+s.s.map(function(x,j){return '<div class="sn" id="sn'+j+'"><div class="jp">'+hl(x[0],s.v)+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><div class="wd"></div></div>'}).join("")+'</div><p style="margin-top:20px"><button class="btn" id="dn">'+(S.rd[i]?"✓ পড়া হয়েছে":"পড়া শেষ করলাম")+'</button></p>';
+ var sl=$("#sl");
