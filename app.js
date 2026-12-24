@@ -132,3 +132,15 @@ function modes4(m){return '<nav class="sub">'+[["chart","চার্ট"],["car
 function cloze(){var P="はがをにへでとのも".split(""),amb={"に":"へ","へ":"に","は":"が","が":"は"},it=[];
  D.gm.p.forEach(function(g){var tk=g[2].replace(/。$/,"").split(" ");tk.forEach(function(t,k){var p=t.charAt(t.length-1);if(t.length>1&&P.indexOf(p)>=0&&t!=="いっしょに"){var c=tk.slice();c[k]=t.slice(0,-1)+"＿";it.push({q:c.join(" ")+"。",a:p,s:g[3],sm:1,ex:amb[p],pool:P})}})});return it}
 var gd="p";
+function gw(){stop();setTab("gw");
+ out.innerHTML=chips([["p","প্যাটার্ন ("+D.gm.p.length+")"],["a","৪৮ লেসন (Advanced)"],["r","রেফারেন্স ("+D.qr.length+")"],["te","て-form"],["pa","Particle"],["pr","অনুশীলন"]],gd)+'<div id="kc"></div>';
+ out.querySelectorAll(".lv .chip").forEach(function(b){b.onclick=function(){gd=b.dataset.k;gw()}});var el=$("#kc");
+ if(gd==="a"){adv48(el);return}
+ if(gd==="r"){qref(el);return}
+ if(gd==="p"){el.innerHTML='<p class="hint">জাপানিজ বাক্যে verb সবসময় শেষে আসে। প্রতিটি pattern-এর উদাহরণে ট্যাপ করলে উচ্চারণ শোনা যাবে।</p>'+D.gm.p.map(function(g,i){return '<div class="gc"><b>'+(i+1)+'. '+g[0]+'</b>'+g[1]+'<div class="ph" data-s="'+g[2]+'" style="margin:8px 0 0"><div><div class="jp" style="font-size:20px">'+g[2]+'</div><div class="bn">'+g[3]+'</div></div><span>🔊</span></div></div>'}).join("");bindRows(el)}
+ else if(gd==="te"){el.innerHTML='<p class="hint">て-form বানানোর নিয়ম।</p>'+D.gm.te.map(function(x){return '<div class="gc"><b>'+x[0]+'</b><div class="jp" style="font-size:19px">'+x[1]+'</div></div>'}).join("")}
+ else if(gd==="pa"){el.innerHTML='<p class="hint">Particle এক নজরে।</p>'+D.gm.pa.map(function(x){return '<div class="ph" data-s="'+x[2]+'"><div><div class="jp">'+x[0]+'</div><div class="bn">'+x[1]+'</div><div class="ro">'+x[2]+'</div></div><span>🔊</span></div>'}).join("");bindRows(el)}
+ else{el.innerHTML='<p class="sec">পার্টিকল কুইজ</p><p class="hint">বইয়ের উদাহরণ বাক্য থেকে ফাঁকা জায়গায় সঠিক particle বেছে নাও।</p><div id="cz"></div><p class="sec" style="margin-top:22px">বইয়ের অনুশীলন</p><p class="hint">আগে নিজে লিখে দেখো, তারপর ট্যাপ করে উত্তর মিলিয়ে নাও।</p>'+D.gm.pq.map(function(x,i){return '<div class="gc dr" data-s="'+x[1]+'"><div class="bn">'+(i+1)+'. '+x[0]+'</div><div class="jp" style="display:none;font-size:20px">'+x[1]+'</div></div>'}).join("");
+  mcq($("#cz"),cloze(),"cloze",10);reveal(el)}}
+function reveal(el){el.querySelectorAll(".dr").forEach(function(g){g.onclick=function(){g.querySelector(".jp").style.display="block";say(g.dataset.s)}})}
+var cd="d";
