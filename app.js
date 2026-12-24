@@ -110,3 +110,6 @@ function mcq(el,it,key,n){var qs=shuf(it.map(function(x,i){return i})).slice(0,n
   var x=it[qs[qi]],ds=shuf((x.pool||pool).filter(function(v,j,ar){return v!==x.a&&v!==x.ex&&ar.indexOf(v)===j})).slice(0,3),op=shuf(ds.concat(x.a));
   el.innerHTML='<p class="hint">প্রশ্ন '+(qi+1)+' / '+qs.length+'</p><div class="qb tc"><span class="'+(x.sm?"mid":"big")+'">'+x.q+'</span>'+(x.sm?"":' <button class="btn g" id="sp">🔊</button>')+'</div><div class="opts">'+op.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div>';
   if(!x.sm)$("#sp").onclick=function(){say(x.sp||x.q)};
+    var bs=el.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===x.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===x.a)z.classList.add("ok")});if(r)sc++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:x.q,answer:x.a,chosen:b.textContent,level:"N5"});}if(x.s&&x.sm)el.querySelector(".qb").insertAdjacentHTML("beforeend",'<div class="ro" style="flex-basis:100%">'+x.s+'</div>');setTimeout(function(){qi++;qn()},r?(x.sm&&x.s?1400:700):2000)}})})()}
+function sel(o,cur,id){return '<select id="'+id+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===cur?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'}
+function vw2(w){return{q:w[0],a:w[2],s:w[1],sp:w[3]||w[0],id:"w:"+w[0]}}
