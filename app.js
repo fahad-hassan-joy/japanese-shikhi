@@ -7,4 +7,11 @@ function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
 var selectedJapaneseVoice="";
 function japaneseVoices(){try{return (speechSynthesis.getVoices()||[]).filter(function(v){return /^ja(-|$)/i.test(v.lang||"")})}catch(e){return []}}
 function strokeURL(k){return "https://kan-g.vnaka.dev/k/"+k.codePointAt(0).toString(16).padStart(5,"0")+".svg"}
-function say(t,cb)
+function say(t,cb){
+ try{
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){if(!cb)alert("এই ব্রাউজারে Japanese speech সুবিধা নেই। Chrome বা Edge ব্যবহার করো।");return}
+  if(!cb)run++;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.82;
+  var vs=japaneseVoices(),v=vs.find(function(x){return x.name===selectedJapaneseVoice})||vs.find(function(x){return /ja[-_]JP/i.test(x.lang)})||vs[0];
+  if(v)u.voice=v;if(cb){u.onend=cb;u.onerror=cb}speechSynthesis.speak(u);
+ }catch(e){if(!cb)alert("Japanese voice চালু করা যায়নি। ডিভাইসে Japanese voice install আছে কি না দেখো।")}
+}
