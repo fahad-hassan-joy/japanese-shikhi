@@ -299,3 +299,8 @@ function wrongBook(){
  $("#clearWrong").onclick=function(){if(confirm("সব ভুল উত্তর মুছে ফেলবে?")){S.wrong=[];save();wrongBook()}};
  out.querySelectorAll("[data-remove]").forEach(function(b){b.onclick=function(){S.wrong=S.wrong.filter(function(w){return w.id!==b.dataset.remove});save();wrongBook()}});
 }
+function speaking(){
+ stop();setTab("speak");
+ var prompts=[["こんにちは。","Konnichiwa.","হ্যালো / শুভ দুপুর।"],["わたしは学生です。","Watashi wa gakusei desu.","আমি শিক্ষার্থী।"],["日本語を勉強しています。","Nihongo o benkyou shite imasu.","আমি জাপানি শিখছি।"],["もう一度お願いします。","Mou ichido onegaishimasu.","আরেকবার বলবেন, অনুগ্রহ করে।"],["駅はどこですか。","Eki wa doko desu ka.","স্টেশন কোথায়?"]];
+ var idx=0,stream=null,rec=null,chunks=[];
+ function render()
