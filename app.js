@@ -572,3 +572,8 @@ function setUpgradeTabs(){
 setUpgradeTabs();
 startPage=dashboard;
 reviewPage=reviewPage;
+var root=document.documentElement;
+try{var t=localStorage.getItem("nst");if(t)root.setAttribute("data-theme",t)}catch(e){}
+$("#th").onclick=function(){var d=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches),n=d?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("nst",n)}catch(e){}};
+startPage();
+})();
