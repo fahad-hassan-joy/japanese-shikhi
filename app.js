@@ -69,3 +69,11 @@ function listening0(){stop();setTab('listen');var pool=[];ST.forEach(function(s)
  $('#play').onclick=function(){say(x[0])};say(x[0]);out.querySelectorAll('.o').forEach(function(b){b.onclick=function(){out.querySelectorAll('.o').forEach(function(z){z.disabled=true;if(z.textContent===x[2])z.classList.add('ok')});if(b.textContent===x[2])score++;else{b.classList.add('no2');recordWrong({kind:'listening',question:x[0],answer:x[2],chosen:b.textContent,level:'N5'});}$('#feedback').innerHTML='<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="next">পরের প্রশ্ন →</button></div>';$('#next').onclick=function(){i++;next()}}})}
  next()
 }
+function stop(){run++;try{speechSynthesis.cancel()}catch(e){}}
+function setTab(v){document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)})}
+function pr(s){return s.split(",").map(function(x){x=x.split(" ");return{q:x[0],a:x[1]}})}
+function kt(s){return s.replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)})}
+var HB=pr("あ a,い i,う u,え e,お o,か ka,き ki,く ku,け ke,こ ko,さ sa,し shi,す su,せ se,そ so,た ta,ち chi,つ tsu,て te,と to,な na,に ni,ぬ nu,ね ne,の no,は ha,ひ hi,ふ fu,へ he,ほ ho,ま ma,み mi,む mu,め me,も mo,や ya,ゆ yu,よ yo,ら ra,り ri,る ru,れ re,ろ ro,わ wa,を wo,ん n"),
+DK=pr("が ga,ぎ gi,ぐ gu,げ ge,ご go,ざ za,じ ji,ず zu,ぜ ze,ぞ zo,だ da,ぢ ji,づ zu,で de,ど do,ば ba,び bi,ぶ bu,べ be,ぼ bo,ぱ pa,ぴ pi,ぷ pu,ぺ pe,ぽ po"),
+YO=pr("きゃ kya,きゅ kyu,きょ kyo,しゃ sha,しゅ shu,しょ sho,ちゃ cha,ちゅ chu,ちょ cho,にゃ nya,にゅ nyu,にょ nyo,ひゃ hya,ひゅ hyu,ひょ hyo,みゃ mya,みゅ myu,みょ myo,りゃ rya,りゅ ryu,りょ ryo,ぎゃ gya,ぎゅ gyu,ぎょ gyo,じゃ ja,じゅ ju,じょ jo,びゃ bya,びゅ byu,びょ byo,ぴゃ pya,ぴゅ pyu,ぴょ pyo"),
+D2=DK.concat(YO);
