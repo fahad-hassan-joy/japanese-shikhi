@@ -117,3 +117,8 @@ function vall(core){var seen={},a=[];D.vc.forEach(function(c){if(core&&c.adv)ret
 function rev(it){return it.map(function(x){return{q:x.a,a:x.q,s:x.s,sm:1}})}
 var CHAL="ひと,かぞく,がっこう,ほん,えき,ぎんこう,ごはん,さかな,みず,あさ,あした,げつようび,あつい,あめ,あたま,いきます,たべます,みます,かきます,ねます,わかります,おおきい,やすい,むずかしい,しずか,きれい,なに/なん,どこ,とても,ときどき".split(",");
 var vd="all",vm="chart";
+function vw(){stop();setTab("vw");var all=vall(),ct=vd==="ct";
+ out.innerHTML=sel([["all","সব শব্দ ("+all.length+"টি)"]].concat(D.vc.map(function(c,i){return["c"+i,c.n+" ("+c.w.length+")"]}),[["ct","কাউন্টার (গোনার নিয়ম)"],["ch","৩০ শব্দ চ্যালেঞ্জ"]]),vd,"vsel")+(ct?"":modes4(vm))+'<div id="kc"></div>';
+ $("#vsel").onchange=function(){vd=this.value;if(vd==="ch")vm="rquiz";vw()};
+ out.querySelectorAll(".sub button").forEach(function(b){b.onclick=function(){vm=b.dataset.m;vw()}});
+ var el=$("#kc");
