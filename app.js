@@ -163,3 +163,10 @@ function rdg(i){stop();var r=D.cv.r[i],pool=[];D.cv.r.forEach(function(x){if(!!x
  $("#bk").onclick=cw;$("#pp").onclick=function(){say(r.jp)};$("#tb").onclick=function(){$("#bt").style.display="block"};
  mcq($("#rq"),r.q.map(function(x){return{q:x[0],a:x[1],sm:1,pool:pool}}),"rd"+i,r.q.length)}
 var kd="hira",km="chart",jd="kj",jm="chart";
+function chips(list,cur,attr){return '<div class="lv">'+list.map(function(x){return '<button class="chip'+(x[0]===cur?" on":"")+'" data-k="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function modes(m){return '<nav class="sub">'+[["chart","চার্ট"],["cards","কার্ড"],["quiz","কুইজ"]].map(function(x){return '<button data-m="'+x[0]+'" class="'+(x[0]===m?"on":"")+'">'+x[1]+'</button>'}).join("")+'</nav>'}
+function kana(){stop();setTab("kana");var isD=!!KD[kd];
+ out.innerHTML=chips([["hira","হিরাগানা"],["kata","কাতাকানা"],["hira2","゛゜ ゃゅょ っ"],["kata2","゛゜ ャュョ ッ"],["gr","শুভেচ্ছা ও সংখ্যা"],["ch","৭ দিনের চ্যালেঞ্জ"]],kd)+(isD?modes(km):"")+'<div id="kc"></div>';
+ out.querySelectorAll(".lv .chip").forEach(function(b){b.onclick=function(){kd=b.dataset.k;km="chart";kana()}});
+ out.querySelectorAll(".sub button").forEach(function(b){b.onclick=function(){km=b.dataset.m;kana()}});
+ var el=$("#kc");
