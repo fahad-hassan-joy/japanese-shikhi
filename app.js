@@ -37,7 +37,7 @@ function read(i,s){
 function vocab(i,s){var dk=shuf(s.v.map(function(x,k){return k})).sort(function(a,b){return !!S.kn[i+"-"+a]-!!S.kn[i+"-"+b]}),di=0;
  (function show(){if(di>=dk.length){ct.innerHTML='<p><b>এই গল্পের শব্দ শেষ।</b> '+kc(i)+' / 8 টি জানা আছে।</p><button class="btn" id="re">আবার শুরু</button>';$("#re").onclick=function(){vocab(i,s)};return}
   var k=dk[di],x=s.v[k];
- ct.innerHTML='<p class="hint">'+(di+1)+' / '+dk.length+'</p><div class="fc" id="fc"><div class="in"><div class="face"><span class="big">'+x[0]+'</span><small class="hint">উল্টে অর্থ দেখতে ট্যাপ করো</small></div><div class="face b"><span class="ans">'+x[2]+'</span><span class="ro">'+x[1]+'</span></div></div></div><div class="row"><button class="btn g" id="sp">🔊 শোনো</button><button class="btn g" id="ag">আবার দেখাও</button><button class="btn" id="ok">জানি ✓</button></div>';
+  ct.innerHTML='<p class="hint">'+(di+1)+' / '+dk.length+'</p><div class="fc" id="fc"><div class="in"><div class="face"><span class="big">'+x[0]+'</span><small class="hint">উল্টে অর্থ দেখতে ট্যাপ করো</small></div><div class="face b"><span class="ans">'+x[2]+'</span><span class="ro">'+x[1]+'</span></div></div></div><div class="row"><button class="btn g" id="sp">🔊 শোনো</button><button class="btn g" id="ag">আবার দেখাও</button><button class="btn" id="ok">জানি ✓</button></div>';
   $("#fc").onclick=function(){this.classList.toggle("flip")};say(x[0]);
   $("#sp").onclick=function(){say(x[0])};$("#ag").onclick=function(){dk.push(k);di++;show()};
   $("#ok").onclick=function(){S.kn[i+"-"+k]=1;save();di++;show()}})()}
@@ -45,10 +45,11 @@ function gram(i,s){ct.innerHTML=s.g.map(function(g){return '<div class="gc"><b>'
 function quiz(i,s){var all=[],av=[],aa=[];ST.forEach(function(t){t.v.forEach(function(x){av.push(x[2])});t.q.forEach(function(x){aa.push(x[2])})});
  var qs=s.q.map(function(x){return{p:'<div class="jp">'+x[0]+'</div><div class="bn">'+x[1]+'</div>',a:x[2],pool:aa}}).concat(shuf(s.v).slice(0,5).map(function(x){return{p:'<div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div>',a:x[2],pool:av}}));
  qs=shuf(qs);var qi=0,sc=0,c0=ct;
-(function qn(){if(!c0.isConnected)return;if(qi>=qs.length){var pc=Math.round(sc/qs.length*100);if(S.bs[i]==null||pc>S.bs[i])S.bs[i]=pc;save();ct.innerHTML='<div class="qb"><div class="score">'+sc+'<small>/'+qs.length+'</small></div><p>'+(pc>=80?"দারুণ হয়েছে!":pc>=50?"ভালো। আরেকবার চেষ্টা করো।":"গল্প ও শব্দ আবার দেখে এসে চেষ্টা করো।")+'</p><button class="btn" id="re">আবার</button></div>';$("#re").onclick=function(){quiz(i,s)};return}
+ (function qn(){if(!c0.isConnected)return;if(qi>=qs.length){var pc=Math.round(sc/qs.length*100);if(S.bs[i]==null||pc>S.bs[i])S.bs[i]=pc;save();ct.innerHTML='<div class="qb"><div class="score">'+sc+'<small>/'+qs.length+'</small></div><p>'+(pc>=80?"দারুণ হয়েছে!":pc>=50?"ভালো। আরেকবার চেষ্টা করো।":"গল্প ও শব্দ আবার দেখে এসে চেষ্টা করো।")+'</p><button class="btn" id="re">আবার</button></div>';$("#re").onclick=function(){quiz(i,s)};return}
   var q=qs[qi],ds=shuf(q.pool.filter(function(v,j,ar){return v!==q.a&&ar.indexOf(v)===j})).slice(0,3),op=shuf(ds.concat(q.a));
   ct.innerHTML='<p class="hint">প্রশ্ন '+(qi+1)+' / '+qs.length+'</p><div class="qb">'+q.p+'</div><div class="opts">'+op.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div>';
   var bs=ct.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===q.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===q.a)z.classList.add("ok")});if(r)sc++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:q.p||q.q,answer:q.a,chosen:b.textContent,level:"N5"});}setTimeout(function(){qi++;qn()},r?700:1500)}})})()}
+
 function startPage(){stop();setTab('start');
  var words=0,known=0,stories=0;ST.forEach(function(s,i){words+=s.v.length;known+=kc(i);if(S.rd[i])stories++});
  var pct=Math.round((known+stories*8)/(words+ST.length*8)*100)||0;
@@ -69,6 +70,7 @@ function listening0(){stop();setTab('listen');var pool=[];ST.forEach(function(s)
  $('#play').onclick=function(){say(x[0])};say(x[0]);out.querySelectorAll('.o').forEach(function(b){b.onclick=function(){out.querySelectorAll('.o').forEach(function(z){z.disabled=true;if(z.textContent===x[2])z.classList.add('ok')});if(b.textContent===x[2])score++;else{b.classList.add('no2');recordWrong({kind:'listening',question:x[0],answer:x[2],chosen:b.textContent,level:'N5'});}$('#feedback').innerHTML='<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="next">পরের প্রশ্ন →</button></div>';$('#next').onclick=function(){i++;next()}}})}
  next()
 }
+
 function stop(){run++;try{speechSynthesis.cancel()}catch(e){}}
 function setTab(v){document.querySelectorAll("#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)})}
 function pr(s){return s.split(",").map(function(x){x=x.split(" ");return{q:x[0],a:x[1]}})}
@@ -91,8 +93,7 @@ var IN=[["わたしはラヒムです。","Watashi wa Rahimu desu.","আমি �
 var CH=[["১","あ-そ + ア-ソ","লেখা না দেখে ৩০টি পড়ুন"],["২","た-ほ + タ-ホ","২ মিনিটে ২৫টি পড়ুন"],["৩","ま-ん + マ-ン","পুরো চার্ট ১ বার লিখুন"],["৪","゛゜ + きゃ/しゅ/ちょ","২০টি শব্দ পড়ুন"],["৫","ছোট っ + লম্বা স্বর","১০ জোড়া শব্দ বলুন"],["৬","শুভেচ্ছা + সংখ্যা","নিজের পরিচয় দিন"],["৭","পুরো revision","রোমাজি ছাড়া ১ পৃষ্ঠা পড়ুন"]];
 function rows(a){return a.map(function(x){return '<div class="ph" data-s="'+x[0]+'"><div><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div></div><span>🔊</span></div>'}).join("")}
 function bindRows(el){el.querySelectorAll(".ph").forEach(function(r){r.onclick=function(){say(r.dataset.s)}})}
-function chart(el,it,key,cls,hint)
-{
+function chart(el,it,key,cls,hint){
  el.innerHTML=(hint?'<p class="hint">'+hint+'</p>':"")+'<div class="grid '+(cls||(it[0].s?"g1":"g0"))+'">'+it.map(function(x,i){return '<button class="c'+(S.k2[x.id||key+"-"+i]?" k":"")+'" data-i="'+i+'"><span class="q">'+x.q+'</span><span class="a">'+x.a+'</span>'+(x.s?'<span class="s">'+x.s+'</span>':"")+'</button>'}).join("")+'</div>';
  el.querySelectorAll(".c").forEach(function(b){b.onclick=function(){var x=it[b.dataset.i];say(x.sp||x.q)}})}
 function fcards(el,it,key){var dk=shuf(it.map(function(x,i){return i})).sort(function(a,b){return !!S.k2[it[a].id||key+"-"+a]-!!S.k2[it[b].id||key+"-"+b]}),di=0;
@@ -110,7 +111,7 @@ function mcq(el,it,key,n){var qs=shuf(it.map(function(x,i){return i})).slice(0,n
   var x=it[qs[qi]],ds=shuf((x.pool||pool).filter(function(v,j,ar){return v!==x.a&&v!==x.ex&&ar.indexOf(v)===j})).slice(0,3),op=shuf(ds.concat(x.a));
   el.innerHTML='<p class="hint">প্রশ্ন '+(qi+1)+' / '+qs.length+'</p><div class="qb tc"><span class="'+(x.sm?"mid":"big")+'">'+x.q+'</span>'+(x.sm?"":' <button class="btn g" id="sp">🔊</button>')+'</div><div class="opts">'+op.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div>';
   if(!x.sm)$("#sp").onclick=function(){say(x.sp||x.q)};
-    var bs=el.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===x.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===x.a)z.classList.add("ok")});if(r)sc++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:x.q,answer:x.a,chosen:b.textContent,level:"N5"});}if(x.s&&x.sm)el.querySelector(".qb").insertAdjacentHTML("beforeend",'<div class="ro" style="flex-basis:100%">'+x.s+'</div>');setTimeout(function(){qi++;qn()},r?(x.sm&&x.s?1400:700):2000)}})})()}
+  var bs=el.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===x.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===x.a)z.classList.add("ok")});if(r)sc++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:x.q,answer:x.a,chosen:b.textContent,level:"N5"});}if(x.s&&x.sm)el.querySelector(".qb").insertAdjacentHTML("beforeend",'<div class="ro" style="flex-basis:100%">'+x.s+'</div>');setTimeout(function(){qi++;qn()},r?(x.sm&&x.s?1400:700):2000)}})})()}
 function sel(o,cur,id){return '<select id="'+id+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===cur?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'}
 function vw2(w){return{q:w[0],a:w[2],s:w[1],sp:w[3]||w[0],id:"w:"+w[0]}}
 function vall(core){var seen={},a=[];D.vc.forEach(function(c){if(core&&c.adv)return;c.w.forEach(function(w){if(!seen[w[0]]){seen[w[0]]=1;a.push(vw2(w))}})});return a}
@@ -222,6 +223,7 @@ function adv48(el){var L=D.g48,rg=[["0","সব ৪৮টি লেসন"],["1"
  $("#q1").onclick=function(){mcq($("#gq"),allB.map(function(b,i){return{q:b,a:allJ[i],sm:1,pool:allJ}}),"adv48a",10)};
  $("#q2").onclick=function(){mcq($("#gq"),allJ.map(function(j,i){return{q:j,a:allB[i],sm:1,pool:allB}}),"adv48b",10)};
  bindRows(el)}
+
 function sayR(t,r){try{run++;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=r;speechSynthesis.speak(u)}catch(e){}}
 function listening(){stop();setTab('listen');
  out.innerHTML='<div class="cards"><button class="st" id="l1"><span class="bt">বাক্য শুনে বোঝো</span><small>গল্পের বাক্য শুনে অর্থ বাছো (১০টি প্রশ্ন)</small></button><button class="st" id="l2"><span class="bt">স্ক্রিপ্ট ড্রিল (Advanced)</span><small>'+D.lu.length+'টি ছোট শোনার ইউনিট, ডিকটেশন ও চেকলিস্টসহ</small></button></div>';
@@ -303,8 +305,7 @@ function speaking(){
  stop();setTab("speak");
  var prompts=[["こんにちは。","Konnichiwa.","হ্যালো / শুভ দুপুর।"],["わたしは学生です。","Watashi wa gakusei desu.","আমি শিক্ষার্থী।"],["日本語を勉強しています。","Nihongo o benkyou shite imasu.","আমি জাপানি শিখছি।"],["もう一度お願いします。","Mou ichido onegaishimasu.","আরেকবার বলবেন, অনুগ্রহ করে।"],["駅はどこですか。","Eki wa doko desu ka.","স্টেশন কোথায়?"]];
  var idx=0,stream=null,rec=null,chunks=[];
- function render()
-{
+ function render(){
   var x=prompts[idx];
   out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Speaking Practice</h2><p class="hint">বাক্যটি শোনো, নিজে উচ্চারণ করো, তারপর নিজের কণ্ঠ রেকর্ড করে শুনে দেখো।</p><div class="qb tc"><div class="jp" style="font-size:30px">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="sayIt">🔊 জাপানি উচ্চারণ শোনো</button></div><div class="voice-panel"><label for="voiceChoice">Japanese voice:</label><select id="voiceChoice"><option value="">ডিভাইসের সেরা Japanese voice</option></select><small class="hint">এটি ডিভাইসের TTS voice; native speaker-এর রেকর্ড করা অডিও নয়।</small></div><div class="gc"><b>নিজের উচ্চারণ রেকর্ড</b><p class="hint" id="recStatus">মাইক্রোফোন ব্যবহারের অনুমতি লাগবে। রেকর্ডিং শুধু এই ব্রাউজার সেশনে থাকবে।</p><button class="btn" id="record">● রেকর্ড শুরু</button> <button class="btn g" id="playRec" disabled>▶ রেকর্ড শুনো</button></div><div class="row"><button class="btn g" id="prev" '+(idx===0?'disabled':'')+'>← আগের</button><button class="btn" id="next">পরের বাক্য →</button></div><p class="hint">নোট: ব্রাউজারের Speech Recognition সব ডিভাইসে সমর্থিত নয়। এখানে রেকর্ড ও নিজের কণ্ঠ শোনার সুবিধা দেওয়া হয়েছে; স্বয়ংক্রিয় উচ্চারণ স্কোর দাবি করা হচ্ছে না।</p>';
   $("#bk").onclick=dashboard;var voiceSel=$("#voiceChoice");function fillVoices(){var vs=japaneseVoices(),old=selectedJapaneseVoice;voiceSel.innerHTML="";var auto=document.createElement("option");auto.value="";auto.textContent="ডিভাইসের সেরা Japanese voice";voiceSel.appendChild(auto);vs.forEach(function(v){var o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";voiceSel.appendChild(o)});voiceSel.value=old||""}fillVoices();if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=fillVoices;voiceSel.onchange=function(){selectedJapaneseVoice=this.value};$("#sayIt").onclick=function(){say(x[0])};
@@ -388,6 +389,7 @@ var N4QUIZ=[
 ["「必要」の意味は？",["প্রয়োজনীয়","বিশেষ","নিরাপদ","সম্প্রতি"],0],
 ["日本で働く（　）日本語を勉強しています。",["ように","ために","そうに","ながら"],1]
 ];
+
 /* Expanded N4 curriculum pack. JLPT does not publish a single fixed vocabulary/kanji syllabus;
    this is a curated study list, not an official exhaustive list. */
 N4V.push.apply(N4V,[ 
@@ -461,6 +463,7 @@ N4R.push.apply(N4R,[
 {t:"日本の季節",b:"জাপানের ঋতু",r:"Nihon no kisetsu",s:[["日本には春、夏、秋、冬の四つの季節があります。","Nihon ni wa haru, natsu, aki, fuyu no yottsu no kisetsu ga arimasu.","জাপানে বসন্ত, গ্রীষ্ম, শরৎ ও শীত—চারটি ঋতু আছে।"],["春になると、桜が咲き始めます。","Haru ni naru to, sakura ga saki hajimemasu.","বসন্ত এলে চেরি ফুল ফুটতে শুরু করে।"],["夏は暑いですが、海で泳ぐことができます。","Natsu wa atsui desu ga, umi de oyogu koto ga dekimasu.","গ্রীষ্ম গরম হলেও সমুদ্রে সাঁতার কাটা যায়।"],["季節によって、食べ物や景色が変わります。","Kisetsu ni yotte, tabemono ya keshiki ga kawarimasu.","ঋতু অনুযায়ী খাবার ও দৃশ্য বদলে যায়।"]],v:[],g:[],q:[["日本には季節がいくつありますか。","জাপানে কয়টি ঋতু আছে?","四つあります。"],["春になると何が咲きますか。","বসন্তে কী ফোটে?","桜です。"]]},
 {t:"忘れないために",b:"ভুলে না যাওয়ার জন্য",r:"Wasurenai tame ni",s:[["最近、宿題を忘れることが多くなりました。","Saikin, shukudai o wasureru koto ga ooku narimashita.","সম্প্রতি বাড়ির কাজ ভুলে যাওয়ার ঘটনা বেড়েছে।"],["それで、毎晩かばんの中を確認することにしました。","Sorede, maiban kaban no naka o kakunin suru koto ni shimashita.","তাই প্রতি রাতে ব্যাগের ভেতর পরীক্ষা করার সিদ্ধান্ত নিয়েছি।"],["明日の予定をノートに書いておくと安心です。","Ashita no yotei o nooto ni kaite oku to anshin desu.","আগামীকালের পরিকল্পনা নোটবুকে লিখে রাখলে নিশ্চিন্ত থাকা যায়।"],["小さな習慣でも、続ければ役に立つはずです。","Chiisana shuukan demo, tsuzukereba yaku ni tatsu hazu desu.","ছোট অভ্যাস হলেও চালিয়ে গেলে কাজে লাগার কথা।"]],v:[],g:[],q:[["どうしてノートに予定を書きますか。","কেন নোটে পরিকল্পনা লেখে?","忘れないためです。"],["毎晩何を確認しますか。","প্রতি রাতে কী পরীক্ষা করে?","かばんの中です。"]]}
 ]);
+
 N4V.push.apply(N4V,[
 ["丁寧","ていねい","ভদ্র / যত্নসহকারে"],["台風","たいふう","ঘূর্ণিঝড় / টাইফুন"],["赤ちゃん","あかちゃん","শিশু"],["辞典","じてん","অভিধান"],["邪魔","じゃま","বাধা / বিরক্তি"],["比べる","くらべる","তুলনা করা"],["熱心","ねっしん","আগ্রহী / মনোযোগী"],["珍しい","めずらしい","বিরল / অস্বাভাবিক"],["西洋","せいよう","পশ্চিমা দেশ"],["真面目","まじめ","গম্ভীর / পরিশ্রমী"],
 ["中学校","ちゅうがっこう","মাধ্যমিক বিদ্যালয়"],["格好","かっこう","চেহারা / অবস্থা"],["踊り","おどり","নাচ"],["虫","むし","পোকা"],["勝つ","かつ","জেতা"],["背中","せなか","পিঠ"],["毛","け","চুল / লোম"],["払う","はらう","টাকা দেওয়া / ঝাড়া"],["人形","にんぎょう","পুতুল"],["調べる","しらべる","খোঁজ নেওয়া / পরীক্ষা করা"],
@@ -482,6 +485,7 @@ N4K.push.apply(N4K,[
 ["着","ちゃく / き","পরা / পৌঁছানো","着く（つく）"],["送","そう / おく","পাঠানো","送る（おくる）"],["返","へん / かえ","ফেরত","返す（かえす）"],["借","しゃく / か","ধার নেওয়া","借りる（かりる）"],["貸","たい / か","ধার দেওয়া","貸す（かす）"],["使","し / つか","ব্যবহার","使う（つかう）"],["作","さく / つく","তৈরি","作る（つくる）"],["待","たい / ま","অপেক্ষা","待つ（まつ）"],["持","じ / も","ধরা / রাখা","持つ（もつ）"],["歩","ほ / ある","হাঁটা","歩く（あるく）"],
 ["泳","えい / およ","সাঁতার","泳ぐ（およぐ）"],["読","どく / よ","পড়া","読む（よむ）"],["書","しょ / か","লেখা","書く（かく）"],["聞","ぶん / き","শোনা","聞く（きく）"],["話","わ / はな","কথা","話す（はなす）"],["開","かい / あ","খোলা","開く（あく）"],["院","いん","প্রতিষ্ঠান","病院（びょういん）"],["所","しょ / ところ","স্থান","住所（じゅうしょ）"],["銀","ぎん","রূপা","銀行（ぎんこう）"],["県","けん","প্রিফেকচার","県（けん）"]
 ]);
+
 N4K.push.apply(N4K,[["信","しん / しん","বিশ্বাস","信じる（しんじる）"],["化","か / ば","পরিবর্তন / রূপান্তর","文化（ぶんか）"],["以","い","থেকে / দ্বারা","以上（いじょう）"],["代","だい / か","যুগ / বদলে","時代（じだい）"],["的","てき","সম্পর্কিত / -ধর্মী","目的（もくてき）"],["成","せい / な","হওয়া / গঠন","成長（せいちょう）"]]);
 N4R.push.apply(N4R,[
 {t:"電車が遅れた日",b:"যেদিন ট্রেন দেরি করেছিল",r:"Densha ga okureta hi",s:[["今朝、電車が事故で遅れました。","Kesa, densha ga jiko de okuremashita.","আজ সকালে দুর্ঘটনার কারণে ট্রেন দেরি করেছিল।"],["駅には人がたくさんいて、みんな心配そうでした。","Eki ni wa hito ga takusan ite, minna shinpai sou deshita.","স্টেশনে অনেক মানুষ ছিল এবং সবাইকে চিন্তিত মনে হচ্ছিল।"],["私は会社に電話して、遅れると伝えました。","Watashi wa kaisha ni denwa shite, okureru to tsutaemashita.","আমি অফিসে ফোন করে দেরি হবে বলে জানিয়েছি।"],["いつもより三十分遅く着きました。","Itsumo yori sanjuppun osoku tsukimashita.","স্বাভাবিকের চেয়ে ত্রিশ মিনিট পরে পৌঁছেছি।"]],v:[],g:[],q:[["電車はどうして遅れましたか。","ট্রেন কেন দেরি করেছিল?","事故があったからです。"],["会社に何を伝えましたか。","অফিসে কী জানিয়েছিল?","遅れることです。"]]},
@@ -564,6 +568,7 @@ function n4Module(type){
  }
  $("#n4Home").onclick=n4Hub;
 }
+
 function setUpgradeTabs(){
  var nav=$("#tabs");
  [["wrong","ভুল খাতা"],["speak","বলা"],["write","কানজি লেখা"],["levels","কোর্স"]].forEach(function(x){if(!nav.querySelector('[data-v="'+x[0]+'"]')){var b=document.createElement("button");b.dataset.v=x[0];b.textContent=x[1];nav.appendChild(b)}});
@@ -572,6 +577,7 @@ function setUpgradeTabs(){
 setUpgradeTabs();
 startPage=dashboard;
 reviewPage=reviewPage;
+
 var root=document.documentElement;
 try{var t=localStorage.getItem("nst");if(t)root.setAttribute("data-theme",t)}catch(e){}
 $("#th").onclick=function(){var d=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches),n=d?"light":"dark";root.setAttribute("data-theme",n);try{localStorage.setItem("nst",n)}catch(e){}};
