@@ -328,3 +328,15 @@ function writing(){
  var idx=0,keys=(D.kj||[]);
  out.innerHTML='<button class="back" id="bk">← Dashboard</button><h2 class="sec">Kanji Writing Practice</h2><p class="hint">কানজি দেখে ক্যানভাসে নিজে লেখার অনুশীলন করো। পাশের নম্বরযুক্ত স্ট্রোক-চিত্র দেখে সঠিক ক্রমে লেখার অনুশীলন করো। ক্যানভাস নিজে থেকে লেখা যাচাই করে না।</p><div class="gc"><div class="progress-head"><b id="kanjiChar" class="jp" style="font-size:42px">'+keys[0][0]+'</b><span id="kanjiMeaning">'+keys[0][2]+'</span></div><p class="hint">স্ট্রোকের ক্রমের নম্বরযুক্ত চিত্র (ইন্টারনেট প্রয়োজন)</p><img id="strokeGuide" class="stroke-guide" alt="Kanji stroke order" src="'+strokeURL(keys[0][0])+'" onerror="this.hidden=true"><small>Stroke data: KanjiVG / Kan-G · CC BY-SA 3.0</small><div class="row"><button class="btn g" id="prevK">← আগের</button><button class="btn g" id="nextK">পরের →</button></div></div><canvas id="writePad" width="700" height="420" aria-label="Kanji writing canvas"></canvas><div class="row"><button class="btn g" id="clearPad">মুছে ফেলো</button><button class="btn" id="saveKanji">এই কানজি অনুশীলন করেছি ✓</button></div><p class="hint" id="writeStatus"></p>';
  $("#bk").onclick=dashboard;
+ var canvas=$("#writePad"),ctx=canvas.getContext("2d"),drawing=false;
+ function resizeCanvas(){var r=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;if(r.width&&canvas.width!==Math.round(r.width*ratio)){var old=canvas.toDataURL();canvas.width=Math.round(r.width*ratio);canvas.height=Math.round(420*r.width/700*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--ink")||"#222";ctx.clearRect(0,0,canvas.width,canvas.height);var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,r.width,420*r.width/700)};im.src=old}}
+ canvas.style.width="100%";canvas.style.height="auto";resizeCanvas();
+ function point(e){var r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ canvas.addEventListener("pointerdown",function(e){drawing=true;canvas.setPointerCapture(e.pointerId);var p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+ canvas.addEventListener("pointermove",function(e){if(!drawing)return;var p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+ ["pointerup","pointercancel"].forEach(function(ev){canvas.addEventListener(ev,function(){drawing=false})});
+ function change(n){idx=(n+keys.length)%keys.length;$("#kanjiChar").textContent=keys[idx][0];$("#kanjiMeaning").textContent=keys[idx][2];var sg=$("#strokeGuide");if(sg){sg.hidden=false;sg.style.display="block";sg.src=strokeURL(keys[idx][0])}ctx.clearRect(0,0,canvas.width,canvas.height);$("#writeStatus").textContent=""}
+ $("#prevK").onclick=function(){change(idx-1)};$("#nextK").onclick=function(){change(idx+1)};
+ $("#clearPad").onclick=function(){ctx.clearRect(0,0,canvas.width,canvas.height)};
+ $("#saveKanji").onclick=function(){S.k2["write:"+keys[idx][0]]=1;save();$("#writeStatus").textContent="এই কানজির অনুশীলন সম্পন্ন হিসেবে সংরক্ষণ হয়েছে।"};
+}
