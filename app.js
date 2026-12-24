@@ -99,3 +99,10 @@ function fcards(el,it,key){var dk=shuf(it.map(function(x,i){return i})).sort(fun
  (function show(){
   if(di>=dk.length){var n=0;it.forEach(function(x,i){if(S.k2[x.id||key+"-"+i])n++});el.innerHTML='<p><b>ডেক শেষ।</b> '+it.length+' টির মধ্যে '+n+' টি জানা আছে।</p><button class="btn" id="re">আবার শুরু</button>';$("#re").onclick=function(){fcards(el,it,key)};return}
   var k=dk[di],x=it[k];
+  el.innerHTML='<p class="hint">'+(di+1)+' / '+dk.length+'</p><div class="fc" id="fc"><div class="in"><div class="face"><span class="big">'+x.q+'</span><small class="hint">উল্টে উত্তর দেখতে ট্যাপ করো</small></div><div class="face b"><span class="ans">'+x.a+'</span>'+(x.s?'<span class="ro">'+x.s+'</span>':"")+'</div></div></div><div class="row"><button class="btn g" id="sp">🔊 শোনো</button><button class="btn g" id="ag">আবার দেখাও</button><button class="btn" id="ok">জানি ✓</button></div>';
+  $("#fc").onclick=function(){this.classList.toggle("flip")};say(x.sp||x.q);
+  $("#sp").onclick=function(){say(x.sp||x.q)};$("#ag").onclick=function(){dk.push(k);di++;show()};
+  $("#ok").onclick=function(){S.k2[x.id||key+"-"+k]=1;save();di++;show()}})()}
+function mcq(el,it,key,n){var qs=shuf(it.map(function(x,i){return i})).slice(0,n||10),qi=0,sc=0,pool=it.map(function(x){return x.a});
+ (function qn(){
+  if(!el.isConnected)return;
