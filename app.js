@@ -251,3 +251,12 @@ function recordWrong(x){
   if(S.wrong.length>500)S.wrong.length=500;
   save();
 }
+function dayKey(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function touchStudy(){
+ var today=dayKey(),last=S.streak.last;
+ if(last!==today){
+   var y=new Date();y.setDate(y.getDate()-1);
+   var yesterday=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+   S.streak.count=last===yesterday?(S.streak.count||0)+1:1;
+   S.streak.last=today;
+ }
