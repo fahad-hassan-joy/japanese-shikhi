@@ -144,3 +144,8 @@ function gw(){stop();setTab("gw");
   mcq($("#cz"),cloze(),"cloze",10);reveal(el)}}
 function reveal(el){el.querySelectorAll(".dr").forEach(function(g){g.onclick=function(){g.querySelector(".jp").style.display="block";say(g.dataset.s)}})}
 var cd="d";
+function cw(){stop();setTab("cw");
+ out.innerHTML=chips([["d","ডায়ালগ ("+D.cv.d.length+")"],["r","রিডিং ("+D.cv.r.length+")"],["s","পরিস্থিতি ড্রিল"]],cd)+'<div id="kc"></div>';
+ out.querySelectorAll(".lv .chip").forEach(function(b){b.onclick=function(){cd=b.dataset.k;cw()}});var el=$("#kc");
+ if(cd==="s"){el.innerHTML='<p class="hint">বাংলা পরিস্থিতি দেখে নিজে জাপানিজে বলার চেষ্টা করো, তারপর ট্যাপ করে মিলিয়ে নাও।</p>'+D.cv.dr.map(function(x){return '<div class="gc dr" data-s="'+x[1]+'"><div class="bn">'+x[0]+'</div><div class="jp" style="display:none;font-size:22px">'+x[1]+'</div></div>'}).join("");reveal(el);return}
+ var L=cd==="d"?D.cv.d:D.cv.r;
