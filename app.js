@@ -260,3 +260,27 @@ function touchStudy(){
    S.streak.count=last===yesterday?(S.streak.count||0)+1:1;
    S.streak.last=today;
  }
+ S.daily[today]=(S.daily[today]||0)+1;save();
+}
+function dashboard(){
+ stop();setTab("start");touchStudy();
+ var vocabAll=vall(),words=vocabAll.length,known=0,stories=0,kanjiKnown=0;
+ vocabAll.forEach(function(x){if(S.k2[x.id])known++});ST.forEach(function(s,i){if(S.rd[i])stories++});
+ (D.kj||[]).forEach(function(x){if(S.k2["write:"+x[0]])kanjiKnown++});
+ var pct=words?Math.round(known/words*100):0,gate=n5Complete();
+ var week=0;for(var n=0;n<7;n++){var d=new Date();d.setDate(d.getDate()-n);var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");week+=(S.daily[k]||0)}
+ var recent=S.wrong.slice(0,3);
+ out.innerHTML='<section class="welcome"><p class="eyebrow">তোমার Japanese Learning Journey</p><h1>今日も頑張ろう!</h1><p>প্রথমে N5 ভালোভাবে শেষ করো, তারপর N4-এ এগিয়ে চলো।</p></section>'+
+ '<div class="stats-grid"><div class="pg stat"><b class="stat-num">'+known+'</b><span>N5 শব্দ জানা</span><small>মোট '+words+'</small></div><div class="pg stat"><b class="stat-num">'+kanjiKnown+'</b><span>কানজি লেখা</span><small>মোট '+(D.kj||[]).length+'</small></div><div class="pg stat"><b class="stat-num">'+(S.streak.count||0)+' 🔥</b><span>দিনের ধারা</span><small>Daily streak</small></div><div class="pg stat"><b class="stat-num">'+week+'</b><span>এই সপ্তাহের অনুশীলন</span><small>Practice sessions</small></div></div>'+
+ '<div class="pg"><div class="progress-head"><b>N5 শেখার অগ্রগতি</b><strong>'+pct+'%</strong></div><div class="trk"><i style="width:'+pct+'%"></i></div><p class="hint">'+known+' / '+words+' কোর্সের শব্দ · '+stories+' / '+ST.length+' গল্প পড়া</p></div>'+
+ '<h2 class="sec">আজকের শেখার কাজ</h2><div class="cards"><button class="st task" data-go="vw"><b>শব্দ শিখি</b><small>Vocabulary ও Flashcard</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="gw"><b>ব্যাকরণ অনুশীলন</b><small>Grammar ও Particle</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="listen"><b>Listening Practice</b><small>শুনে সঠিক অর্থ বেছে নাও</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="speak"><b>Speaking Practice</b><small>শুনে বলো ও নিজের কণ্ঠ রেকর্ড করো</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="write"><b>Kanji Writing</b><small>সব N5 কানজি লেখার অনুশীলন</small><span class="taskgo">শুরু করো →</span></button><button class="st task" data-go="mock"><b>Final Mock Test</b><small>নিজের প্রস্তুতি যাচাই করো</small><span class="taskgo">শুরু করো →</span></button></div>'+
+ '<div class="gc"><div class="progress-head"><b>ভুল উত্তরের খাতা</b><strong>'+S.wrong.length+'টি</strong></div><p class="hint">ভুল হওয়া প্রশ্নগুলো আবার দেখে সঠিক উত্তর মনে রাখো।</p><button class="btn" id="wrongGo">খাতা খোলো →</button> <button class="btn g" id="backup">Progress Backup</button></div>'+
+ '<h2 class="sec">তোমার কোর্স</h2><div class="level-grid"><button class="level-card available" data-level="N5"><b>JLPT N5</b><small>বর্তমান কোর্স · শেখা শুরু করো</small></button><button class="level-card '+(gate.ok?'available':'planned')+'" data-level="N4"><b>JLPT N4</b><small>'+(gate.ok?'N5 সম্পন্ন · আনলক':'N5 শেষ করলে আনলক হবে')+'</small></button></div>'+
+ '<h2 class="sec">পরবর্তী লেভেল</h2><div class="level-grid">'+["N3","N2","N1"].map(function(l){return '<div class="level-card planned"><b>'+l+'</b><small>Coming Soon</small></div>'}).join("")+'</div>'+
+ '<h2 class="sec">সাম্প্রতিক ভুল</h2>'+(recent.length?recent.map(function(w){return '<div class="gc"><b>'+w.level+' · '+w.kind+'</b><div class="jp">'+w.question+'</div><small>সঠিক উত্তর: '+w.answer+'</small></div>'}).join(""):'<p class="hint">এখনো কোনো ভুল উত্তর সংরক্ষিত হয়নি।')+
+ '<p class="hint">N5-এর বিদ্যমান পাঠ ও বিস্তৃত শব্দভান্ডার এবং N4-এর সংগঠিত পাঠ-প্যাক ব্যবহার করো। N3–N1 আপাতত Coming Soon।</p>';
+ out.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){var k=b.dataset.go;({vw:vw,gw:gw,listen:listening,speak:speaking,write:writing,mock:mock})[k]();scrollTo(0,0)}});
+ out.querySelectorAll("[data-level]").forEach(function(b){b.onclick=function(){courseMap(b.dataset.level)}});
+ $("#wrongGo").onclick=wrongBook;
+ $("#backup").onclick=function(){var blob=new Blob([JSON.stringify({app:"Japanese Shikhi",version:3,exported:new Date().toISOString(),progress:S},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="japanese-shikhi-progress-backup.json";a.click();URL.revokeObjectURL(a.href)};
+}
