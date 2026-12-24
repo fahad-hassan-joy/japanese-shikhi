@@ -113,3 +113,7 @@ function mcq(el,it,key,n){var qs=shuf(it.map(function(x,i){return i})).slice(0,n
     var bs=el.querySelectorAll(".o");bs.forEach(function(b){b.onclick=function(){var r=b.textContent===x.a;bs.forEach(function(z){z.disabled=true;if(z.textContent===x.a)z.classList.add("ok")});if(r)sc++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:x.q,answer:x.a,chosen:b.textContent,level:"N5"});}if(x.s&&x.sm)el.querySelector(".qb").insertAdjacentHTML("beforeend",'<div class="ro" style="flex-basis:100%">'+x.s+'</div>');setTimeout(function(){qi++;qn()},r?(x.sm&&x.s?1400:700):2000)}})})()}
 function sel(o,cur,id){return '<select id="'+id+'">'+o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===cur?" selected":"")+'>'+x[1]+'</option>'}).join("")+'</select>'}
 function vw2(w){return{q:w[0],a:w[2],s:w[1],sp:w[3]||w[0],id:"w:"+w[0]}}
+function vall(core){var seen={},a=[];D.vc.forEach(function(c){if(core&&c.adv)return;c.w.forEach(function(w){if(!seen[w[0]]){seen[w[0]]=1;a.push(vw2(w))}})});return a}
+function rev(it){return it.map(function(x){return{q:x.a,a:x.q,s:x.s,sm:1}})}
+var CHAL="ひと,かぞく,がっこう,ほん,えき,ぎんこう,ごはん,さかな,みず,あさ,あした,げつようび,あつい,あめ,あたま,いきます,たべます,みます,かきます,ねます,わかります,おおきい,やすい,むずかしい,しずか,きれい,なに/なん,どこ,とても,ときどき".split(",");
+var vd="all",vm="chart";
