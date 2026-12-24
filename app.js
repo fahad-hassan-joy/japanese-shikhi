@@ -106,3 +106,7 @@ function fcards(el,it,key){var dk=shuf(it.map(function(x,i){return i})).sort(fun
 function mcq(el,it,key,n){var qs=shuf(it.map(function(x,i){return i})).slice(0,n||10),qi=0,sc=0,pool=it.map(function(x){return x.a});
  (function qn(){
   if(!el.isConnected)return;
+  if(qi>=qs.length){var pc=Math.round(sc/qs.length*100);if(S.b2[key]==null||pc>S.b2[key])S.b2[key]=pc;save();el.innerHTML='<div class="qb"><div class="score">'+sc+'<small>/'+qs.length+'</small></div><p>'+(pc>=80?"দারুণ হয়েছে!":pc>=50?"ভালো। আরেকবার চেষ্টা করো।":"আবার দেখে এসে চেষ্টা করো।")+' সেরা স্কোর: '+S.b2[key]+'%</p><button class="btn" id="re">আবার</button></div>';$("#re").onclick=function(){mcq(el,it,key,n)};return}
+  var x=it[qs[qi]],ds=shuf((x.pool||pool).filter(function(v,j,ar){return v!==x.a&&v!==x.ex&&ar.indexOf(v)===j})).slice(0,3),op=shuf(ds.concat(x.a));
+  el.innerHTML='<p class="hint">প্রশ্ন '+(qi+1)+' / '+qs.length+'</p><div class="qb tc"><span class="'+(x.sm?"mid":"big")+'">'+x.q+'</span>'+(x.sm?"":' <button class="btn g" id="sp">🔊</button>')+'</div><div class="opts">'+op.map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div>';
+  if(!x.sm)$("#sp").onclick=function(){say(x.sp||x.q)};
