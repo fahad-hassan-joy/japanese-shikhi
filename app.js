@@ -555,3 +555,12 @@ function n4Module(type){
    $("#n4Play").onclick=function(){say(x[0])};say(x[0]);
    out.querySelectorAll(".o").forEach(function(b){b.onclick=function(){out.querySelectorAll(".o").forEach(function(o){o.disabled=true;if(o.textContent===x[2])o.classList.add("ok")});if(b.textContent===x[2])score++;else{b.classList.add("no2");recordWrong({kind:"listening",question:x[0],answer:x[2],chosen:b.textContent,level:"N4"})}$("#n4Feedback").innerHTML='<button class="btn" id="n4Next">পরের প্রশ্ন →</button>';$("#n4Next").onclick=function(){i++;next()}}})
   }next();
+ }else if(type==="quiz"){
+  var i=0,score=0,qs=shuf(N4QUIZ.slice());
+  function next(){if(i>=qs.length){var pc=Math.round(score/qs.length*100);S.n4mock=S.n4mock||{};S.n4mock.best=Math.max(S.n4mock.best||0,pc);save();out.innerHTML=back+'<div class="qb"><div class="score">'+score+'<small>/'+qs.length+' · '+pc+'%</small></div><p>N4 কুইজ শেষ। ভুলগুলো খাতায় রাখা হয়েছে।</p><button class="btn" id="n4Retry">আবার পরীক্ষা</button></div>';$("#n4Retry").onclick=function(){n4Module("quiz")};return}
+   var q=qs[i];out.innerHTML=back+'<p class="hint">N4 Quiz · '+(i+1)+' / '+qs.length+'</p><div class="qb"><div class="jp">'+q[0]+'</div></div><div class="opts">'+q[1].map(function(o){return '<button class="o">'+o+'</button>'}).join("")+'</div><div id="n4Ans"></div>';
+   out.querySelectorAll(".o").forEach(function(b,k){b.onclick=function(){out.querySelectorAll(".o").forEach(function(o){o.disabled=true;if(q[1].indexOf(o.textContent)===q[2])o.classList.add("ok")});if(k===q[2])score++;else{b.classList.add("no2");recordWrong({kind:"quiz",question:q[0],answer:q[1][q[2]],chosen:q[1][k],level:"N4"})}$("#n4Ans").innerHTML='<button class="btn" id="n4Next">পরের প্রশ্ন →</button>';$("#n4Next").onclick=function(){i++;next()}}})
+  }next();
+ }
+ $("#n4Home").onclick=n4Hub;
+}
