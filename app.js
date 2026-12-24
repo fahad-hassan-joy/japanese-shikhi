@@ -284,3 +284,10 @@ function dashboard(){
  $("#wrongGo").onclick=wrongBook;
  $("#backup").onclick=function(){var blob=new Blob([JSON.stringify({app:"Japanese Shikhi",version:3,exported:new Date().toISOString(),progress:S},null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="japanese-shikhi-progress-backup.json";a.click();URL.revokeObjectURL(a.href)};
 }
+function courseMap(level){
+ stop();setTab("levels");
+ if(level==="N4"){n4Hub();return}
+ if(level!=="N5"){dashboard();return}
+ out.innerHTML='<button class="back" id="backDash">← Dashboard</button><div class="welcome"><p class="eyebrow">প্রথম ধাপ · JLPT COURSE</p><h1>N5 · একদম শুরু থেকে</h1><p>কানা, শব্দ, ব্যাকরণ, কানজি, পড়া, শোনা ও পরীক্ষা—N5-এর ভিত্তি মজবুত করো।</p></div><div class="gc"><b>N5 পাঠ সক্রিয়</b><p>তোমার বর্তমান N5 পাঠ, গল্প, Vocabulary, Grammar, Kanji, Listening ও Mock Test ব্যবহার করো।</p><button class="btn" id="openN5">N5 পাঠ শুরু করো</button></div><div class="gc"><b>N4 আনলক করার নিয়ম</b><p>সব N5 শব্দের অন্তত ৮০% জানা, সব N5 গল্প পড়া, সব N5 কানজির অন্তত ৮০% লেখার অনুশীলন এবং Final Mock-এ ৮০% বা বেশি পেতে হবে।</p></div>';
+ $("#backDash").onclick=dashboard;$("#openN5").onclick=home;
+}
