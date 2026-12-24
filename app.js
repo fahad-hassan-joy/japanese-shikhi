@@ -177,3 +177,9 @@ function kana(){stop();setTab("kana");var isD=!!KD[kd];
  el.innerHTML=(km==="chart"?'<div class="nt">'+NT[kd]+'</div>':"")+'<div id="kb"></div>'+(km==="chart"?ex:"");bindRows(el);
  ({chart:function(e,i,k){chart(e,i,k,"g0","যেকোনো ঘরে ট্যাপ করলে উচ্চারণ শোনা যাবে।")},cards:fcards,quiz:mcq})[km]($("#kb"),KD[kd],kd)}
 function kanji(){stop();setTab("kanji");
+ var KJ=D.kj.map(function(x){var p=x[3].split(" ");return{q:x[0],a:x[2],s:x[1]+" · "+x[3],sp:/^[ぁ-ゖー]+$/.test(p[1]||"")?p[1]:p[0]}}),CP=D.cp.map(function(x){return{q:x[0],a:x[2],s:x[1],sp:x[1]}}),it=jd==="kj"?KJ:CP;
+ out.innerHTML=chips([["kj","কানজি ("+KJ.length+"টি)"],["cp","কানজি শব্দ ("+CP.length+"টি)"]],jd)+modes(jm)+'<div id="kc"></div>';
+ out.querySelectorAll(".lv .chip").forEach(function(b){b.onclick=function(){jd=b.dataset.k;jm="chart";kanji()}});
+ out.querySelectorAll(".sub button").forEach(function(b){b.onclick=function(){jm=b.dataset.m;kanji()}});
+ ({chart:function(e,i,k){chart(e,i,k,jd==="kj"?"g2":"g1","প্রতিটি কানজির অর্থ, reading ও উদাহরণ দেখুন। ট্যাপ করলে উচ্চারণ শোনা যাবে। কানজি শব্দের ভেতরে শিখুন।")},cards:fcards,quiz:mcq})[jm]($("#kc"),it,"k"+jd)}
+function mock(){stop();setTab("mock");
