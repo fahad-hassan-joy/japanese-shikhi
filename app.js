@@ -234,3 +234,10 @@ function lunit(i){stop();var u=D.lu[i],tx=u.s.replace(/(客|店員|[AB]): /g,"")
  $("#bk").onclick=lunits;$("#p1").onclick=function(){sayR(tx,.8)};$("#p2").onclick=function(){sayR(tx,.55)};
  $("#rv").onclick=function(){$("#rs").innerHTML='<div class="qb"><div class="jp" style="font-size:20px">'+u.s+'</div><p class="bn" style="margin:10px 0 0">'+u.bn+'</p></div>'}}
 var qsx=0;
+function qref(el){var Q=D.qr;
+ el.innerHTML=sel(Q.map(function(q,i){return[""+i,q.t]}),""+qsx,"qsel")+'<p class="hint">৬০ সেকেন্ডের recall: Item ঢেকে ব্যবহার বলো, তারপর নিজে একটি উদাহরণ বানাও। ভুল হলে মনে রাখার জন্য চিহ্ন দাও।</p>'+Q[qsx].r.map(function(r){var sp="";for(var k=r.length-1;k>=0;k--){if(/[\u3040-\u30ff\u4e00-\u9fff]/.test(r[k])){sp=r[k];break}}return '<div class="ph" data-s="'+sp+'"><div><div class="jp" style="font-size:20px">'+r[0]+'</div><div class="bn">'+r[1]+'</div><div class="ro">'+r[2]+'</div></div><span>🔊</span></div>'}).join("");
+ $("#qsel").onchange=function(){qsx=+this.value;qref(el)};bindRows(el)}
+
+$("#tabs").onclick=function(e){var b=e.target.closest("button");if(!b)return;({start:startPage,kana:kana,vw:vw,gw:gw,kanji:kanji,cw:cw,home:home,mock:mock,review:reviewPage,listen:listening})[b.dataset.v]();scrollTo(0,0)};
+
+/* ===== Japanese Learning Platform upgrade ===== */
