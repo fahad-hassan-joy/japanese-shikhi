@@ -30,3 +30,10 @@ function hl(t,v){var m=[];v.forEach(function(w,k){var c=[w[0]];if(/ます$/.test
 function read(i,s){
  ct.innerHTML='<div class="ctl"><label><input type="checkbox" id="cr" checked> রোমাজি</label><label><input type="checkbox" id="cb" checked> বাংলা</label><button class="btn g" id="pa">▶ সব শোনো</button></div><p class="hint">বাক্যে ট্যাপ করলে উচ্চারণ শোনা যাবে। দাগ দেওয়া শব্দে ট্যাপ করলে অর্থ দেখা যাবে।</p><div id="sl">'+s.s.map(function(x,j){return '<div class="sn" id="sn'+j+'"><div class="jp">'+hl(x[0],s.v)+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><div class="wd"></div></div>'}).join("")+'</div><p style="margin-top:20px"><button class="btn" id="dn">'+(S.rd[i]?"✓ পড়া হয়েছে":"পড়া শেষ করলাম")+'</button></p>';
  var sl=$("#sl");
+ $("#cr").onchange=function(){sl.classList.toggle("nor",!this.checked)};$("#cb").onchange=function(){sl.classList.toggle("nob",!this.checked)};
+ sl.onclick=function(e){var sn=e.target.closest(".sn");if(!sn)return;var w=e.target.closest(".w");if(w){var v=s.v[w.dataset.k],wd=sn.querySelector(".wd");wd.innerHTML='<b>'+v[0]+'</b> · '+v[1]+' · '+v[2];wd.style.display="block";say(v[0])}else say(s.s[+sn.id.slice(2)][0])};
+ $("#pa").onclick=function(){var my=++run;speechSynthesis.cancel();(function step(k){sl.querySelectorAll(".sn").forEach(function(x,j){x.classList.toggle("on",j===k)});if(my!==run||k>=s.s.length)return;$("#sn"+k).scrollIntoView({block:"center",behavior:"smooth"});say(s.s[k][0],function(){if(my===run)step(k+1)})})(0)};
+ $("#dn").onclick=function(){S.rd[i]=1;save();this.textContent="✓ পড়া হয়েছে"}}
+function vocab(i,s){var dk=shuf(s.v.map(function(x,k){return k})).sort(function(a,b){return !!S.kn[i+"-"+a]-!!S.kn[i+"-"+b]}),di=0;
+ (function show(){if(di>=dk.length){ct.innerHTML='<p><b>এই গল্পের শব্দ শেষ।</b> '+kc(i)+' / 8 টি জানা আছে।</p><button class="btn" id="re">আবার শুরু</button>';$("#re").onclick=function(){vocab(i,s)};return}
+  var k=dk[di],x=s.v[k];
