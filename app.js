@@ -122,3 +122,13 @@ function vw(){stop();setTab("vw");var all=vall(),ct=vd==="ct";
  $("#vsel").onchange=function(){vd=this.value;if(vd==="ch")vm="rquiz";vw()};
  out.querySelectorAll(".sub button").forEach(function(b){b.onclick=function(){vm=b.dataset.m;vw()}});
  var el=$("#kc");
+ if(ct){var CT=[["～つ","সাধারণ জিনিস (১ থেকে ১০)","ひとつ, ふたつ, みっつ, よっつ, いつつ, むっつ, ななつ, やっつ, ここのつ, とお"]].concat(D.ct);
+  el.innerHTML='<p class="hint">জাপানিজে বস্তু অনুযায়ী আলাদা counter ব্যবহার হয়। ট্যাপ করলে উচ্চারণ শোনা যাবে।</p>'+CT.map(function(x){return '<div class="gc" data-s="'+x[2].split(" - ")[0].split(",")[0]+'"><b>'+x[0]+'</b>'+x[1]+'<div class="jp" style="font-size:19px">'+x[2]+'</div></div>'}).join("");
+  el.querySelectorAll(".gc").forEach(function(g){g.onclick=function(){say(g.dataset.s)}});return}
+ var it=vd==="ch"?CHAL.map(function(k){return all.filter(function(x){return x.q===k})[0]}):vd==="all"?all:D.vc[+vd.slice(1)].w.map(vw2),n=vd==="ch"?30:10;
+ if(vd==="ch"&&vm!=="rquiz"&&vm!=="cards"&&vm!=="chart"&&vm!=="quiz")vm="rquiz";
+ ({chart:function(e,i,k){chart(e,i,k,"g1","ট্যাপ করলে উচ্চারণ শোনা যাবে। নীল ফোঁটা মানে তুমি শব্দটি শিখে ফেলেছ (কার্ডে “জানি” দিলে)।")},cards:fcards,quiz:function(e,i,k){mcq(e,i,k,n)},rquiz:function(e,i,k){mcq(e,rev(i),k+"r",n)}})[vm]($("#kc"),it,vd)}
+function modes4(m){return '<nav class="sub">'+[["chart","চার্ট"],["cards","কার্ড"],["quiz","জাপানি→বাংলা"],["rquiz","বাংলা→জাপানি"]].map(function(x){return '<button data-m="'+x[0]+'" class="'+(x[0]===m?"on":"")+'">'+x[1]+'</button>'}).join("")+'</nav>'}
+function cloze(){var P="はがをにへでとのも".split(""),amb={"に":"へ","へ":"に","は":"が","が":"は"},it=[];
+ D.gm.p.forEach(function(g){var tk=g[2].replace(/。$/,"").split(" ");tk.forEach(function(t,k){var p=t.charAt(t.length-1);if(t.length>1&&P.indexOf(p)>=0&&t!=="いっしょに"){var c=tk.slice();c[k]=t.slice(0,-1)+"＿";it.push({q:c.join(" ")+"。",a:p,s:g[3],sm:1,ex:amb[p],pool:P})}})});return it}
+var gd="p";
