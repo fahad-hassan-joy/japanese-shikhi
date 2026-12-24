@@ -37,3 +37,11 @@ function read(i,s){
 function vocab(i,s){var dk=shuf(s.v.map(function(x,k){return k})).sort(function(a,b){return !!S.kn[i+"-"+a]-!!S.kn[i+"-"+b]}),di=0;
  (function show(){if(di>=dk.length){ct.innerHTML='<p><b>এই গল্পের শব্দ শেষ।</b> '+kc(i)+' / 8 টি জানা আছে।</p><button class="btn" id="re">আবার শুরু</button>';$("#re").onclick=function(){vocab(i,s)};return}
   var k=dk[di],x=s.v[k];
+ ct.innerHTML='<p class="hint">'+(di+1)+' / '+dk.length+'</p><div class="fc" id="fc"><div class="in"><div class="face"><span class="big">'+x[0]+'</span><small class="hint">উল্টে অর্থ দেখতে ট্যাপ করো</small></div><div class="face b"><span class="ans">'+x[2]+'</span><span class="ro">'+x[1]+'</span></div></div></div><div class="row"><button class="btn g" id="sp">🔊 শোনো</button><button class="btn g" id="ag">আবার দেখাও</button><button class="btn" id="ok">জানি ✓</button></div>';
+  $("#fc").onclick=function(){this.classList.toggle("flip")};say(x[0]);
+  $("#sp").onclick=function(){say(x[0])};$("#ag").onclick=function(){dk.push(k);di++;show()};
+  $("#ok").onclick=function(){S.kn[i+"-"+k]=1;save();di++;show()}})()}
+function gram(i,s){ct.innerHTML=s.g.map(function(g){return '<div class="gc"><b>'+g[0]+'</b>'+g[1]+'</div>'}).join("")}
+function quiz(i,s){var all=[],av=[],aa=[];ST.forEach(function(t){t.v.forEach(function(x){av.push(x[2])});t.q.forEach(function(x){aa.push(x[2])})});
+ var qs=s.q.map(function(x){return{p:'<div class="jp">'+x[0]+'</div><div class="bn">'+x[1]+'</div>',a:x[2],pool:aa}}).concat(shuf(s.v).slice(0,5).map(function(x){return{p:'<div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div>',a:x[2],pool:av}}));
+ qs=shuf(qs);var qi=0,sc=0,c0=ct;
