@@ -62,3 +62,10 @@ function reviewPage(){stop();setTab('review');var items=[];
  if(!all.length){$('#reviewDeck').innerHTML='<div class="gc">দারুণ! সব গল্পের শব্দ জানা হিসেবে চিহ্নিত হয়েছে।</div>';return}
  fcards($('#reviewDeck'),all.map(function(x){return{q:x.q,a:x.a,s:x.s,id:'review:'+x.id,sp:x.q}}),'review')
 }
+function listening0(){stop();setTab('listen');var pool=[];ST.forEach(function(s){s.s.forEach(function(x){pool.push(x)})});var q=shuf(pool).slice(0,10),i=0,score=0;
+ function next(){if(i>=q.length){out.innerHTML='<div class="qb"><div class="score">'+score+'<small>/'+q.length+'</small></div><p>শোনার অনুশীলন শেষ। '+(score>=8?'চমৎকার!':'আরেকবার শুনে অনুশীলন করো।')+'</p><button class="btn" id="again">আবার অনুশীলন</button></div>';$('#again').onclick=listening;return}
+ var x=q[i],opts=shuf([x[2]].concat(shuf(pool.filter(function(y){return y!==x}).map(function(y){return y[2]})).slice(0,3)));
+ out.innerHTML='<p class="hint">শুনে অর্থ বোঝো · '+(i+1)+' / '+q.length+'</p><div class="qb tc"><button class="btn" id="play">🔊 আবার শোনো</button><p class="hint">প্রথমে বাংলা অর্থ না দেখে শুনে উত্তর দাও।</p></div><div class="opts">'+opts.map(function(a){return '<button class="o">'+a+'</button>'}).join('')+'</div><div id="feedback"></div>';
+ $('#play').onclick=function(){say(x[0])};say(x[0]);out.querySelectorAll('.o').forEach(function(b){b.onclick=function(){out.querySelectorAll('.o').forEach(function(z){z.disabled=true;if(z.textContent===x[2])z.classList.add('ok')});if(b.textContent===x[2])score++;else{b.classList.add('no2');recordWrong({kind:'listening',question:x[0],answer:x[2],chosen:b.textContent,level:'N5'});}$('#feedback').innerHTML='<div class="gc"><div class="jp">'+x[0]+'</div><div class="ro">'+x[1]+'</div><div class="bn">'+x[2]+'</div><button class="btn" id="next">পরের প্রশ্ন →</button></div>';$('#next').onclick=function(){i++;next()}}})}
+ next()
+}
