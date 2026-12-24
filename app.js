@@ -15,3 +15,11 @@ function say(t,cb){
   if(v)u.voice=v;if(cb){u.onend=cb;u.onerror=cb}speechSynthesis.speak(u);
  }catch(e){if(!cb)alert("Japanese voice চালু করা যায়নি। ডিভাইসে Japanese voice install আছে কি না দেখো।")}
 }
+function kc(i){var n=0;ST[i].v.forEach(function(x,k){if(S.kn[i+"-"+k])n++});return n}
+function home(){run++;try{speechSynthesis.cancel()}catch(e){}setTab("home");
+ var rd=0,kn=0;ST.forEach(function(s,i){if(S.rd[i])rd++;kn+=kc(i)});var tv=ST.length*8;
+ out.innerHTML='<div class="lv"><button class="chip on">N5</button><button class="chip" data-level="N4">N4 · পরবর্তী</button><button class="chip" disabled>N3 · Coming Soon</button><button class="chip" disabled>N2 · Coming Soon</button><button class="chip" disabled>N1 · Coming Soon</button></div><div class="pg"><b>'+rd+' / '+ST.length+'</b> গল্প পড়া হয়েছে · <b>'+kn+' / '+tv+'</b> শব্দ জানা<div class="trk"><i style="width:'+(rd+kn/8)/(ST.length*2)*100+'%"></i></div></div><div class="cards">'+ST.map(function(s,i){return '<button class="st" data-i="'+i+'"><span class="no">0'+(i+1)+'</span><span class="jt">'+s.t+'</span><span class="bt">'+s.b+'</span><small>'+s.r+'</small><span class="tg"><span class="'+(S.rd[i]?"y":"")+'">'+(S.rd[i]?"✓ পড়া":"নতুন")+'</span><span>শব্দ '+kc(i)+'/8</span>'+(S.bs[i]!=null?'<span>কুইজ '+S.bs[i]+'%</span>':"")+'</span></button>'}).join("")+'</div>';
+ out.querySelectorAll(".st").forEach(function(b){b.onclick=function(){story(+b.dataset.i,"read");scrollTo(0,0)}});var n4btn=out.querySelector("[data-level=\"N4\"]");if(n4btn)n4btn.onclick=function(){courseMap("N4")}}
+function story(i,t){run++;try{speechSynthesis.cancel()}catch(e){}cur=i;var s=ST[i];
+ out.innerHTML='<button class="back" id="bk">← সব গল্প</button><div class="hd"><span class="jt">'+s.t+'</span><span class="bt">'+s.b+'</span><small>'+s.r+'</small></div><nav class="sub">'+[["read","পড়ো"],["vocab","শব্দ"],["gram","ব্যাকরণ"],["quiz","কুইজ"]].map(function(x){return '<button data-t="'+x[0]+'" class="'+(x[0]===t?"on":"")+'">'+x[1]+'</button>'}).join("")+'</nav><div id="ct"></div>';
+ ct=$("#ct");$("#bk").onclick=home;
